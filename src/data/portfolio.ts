@@ -8,6 +8,9 @@ export interface CaseStudy {
   year: string;
   client: string;
   featured: boolean;
+  isPrimary?: boolean;
+  liveUrl?: string;
+  githubUrl?: string;
   headlineMetric: string;
   summary: string;
   problem: string;
@@ -15,6 +18,7 @@ export interface CaseStudy {
   outcome: string[];
   stack: string[];
   mockupType:
+    | "terka-nong"
     | "ercas-tokens"
     | "porters-audit"
     | "pulseflow-ui"
@@ -57,15 +61,17 @@ export interface ExplorationItem {
 
 export const profile = {
   name: "Hamson Phillips",
+  domain: "hamsonphillips.org",
   primaryTitle: "UX Engineer",
   secondaryTitle: "UX Auditor",
   email: "hamsoncares@gmail.com",
   linkedin: "https://www.linkedin.com/in/hamson-phillips",
   github: "https://github.com/hamsonosaro",
-  website: "https://www.hamson.tech",
+  website: "https://hamsonphillips.org",
   location: "Global Remote (Abuja · Queensland teams)",
   previously: "Porters Reserve, Ercas Solution",
   availability: "Open immediately · 3-day notice",
+  heroEyebrow: "HELLO, I'M",
   heroHeadline:
     "I engineer interfaces that ship as cleanly as they design—and audit products to turn hesitation into conversion.",
   heroSubline:
@@ -78,6 +84,13 @@ export const profile = {
   ],
 };
 
+export const heroStats = [
+  { value: "4+", label: "Years\nExperience", icon: "briefcase" as const },
+  { value: "+48%", label: "Engagement &\nRetention", icon: "trending" as const },
+  { value: "+31%", label: "Conversion\nCompletions", icon: "sparkles" as const },
+  { value: "100%", label: "WCAG & Clarity\nFocus", icon: "shield" as const },
+];
+
 export const metaStrip = [
   { label: "Role", value: "UX Engineer & UX Auditor" },
   { label: "Based in", value: "Remote · Global Teams" },
@@ -87,6 +100,35 @@ export const metaStrip = [
 
 export const caseStudies: CaseStudy[] = [
   {
+    id: "terka-nong-properties",
+    title: "Terka-Nong Properties Hub",
+    discipline: "UX Engineering",
+    role: "Lead UX Engineer & Full-Stack Builder",
+    year: "2026",
+    client: "Live Real Estate Platform · Primary Project",
+    featured: true,
+    isPrimary: true,
+    liveUrl: "https://www.terka-nongpropertieshub.com",
+    githubUrl: "https://github.com/hamsonosaro/VyceeRulezU-terka-nongs/",
+    headlineMetric: "Live Production Platform · Verified Listings & Lead Funnel",
+    summary:
+      "End-to-end real estate discovery and property inquiry platform engineered with high-clarity property search, mobile-first browsing, and friction-free agent contact journeys.",
+    problem:
+      "Prospective buyers and renters struggled with cluttered property portals, slow mobile filtering, and opaque contact workflows that created drop-offs before property viewing requests.",
+    execution: [
+      "Engineered a responsive property marketplace architecture with clean visual hierarchy, fast listing cards, and clear location/price scannability.",
+      "Designed trust-first property detail layouts and direct inquiry triggers tuned for high mobile conversion.",
+      "Maintained open, structured source architecture on GitHub with modern component modularity and accessible semantic markup.",
+    ],
+    outcome: [
+      "Shipped live production web platform at terka-nongpropertieshub.com across desktop, tablet, and mobile.",
+      "Delivered transparent property browsing with direct lead-capture CTAs and sub-second interactive navigation.",
+      "Open-source repository maintained at github.com/hamsonosaro/VyceeRulezU-terka-nongs/.",
+    ],
+    stack: ["React", "TypeScript", "Responsive UI", "UX Architecture", "Conversion UX"],
+    mockupType: "terka-nong",
+  },
+  {
     id: "ercaspay-system",
     title: "ErcasPay Design System & Checkout",
     discipline: "UX Engineering",
@@ -94,6 +136,7 @@ export const caseStudies: CaseStudy[] = [
     year: "2024",
     client: "Ercas Solution (Abuja · Remote)",
     featured: true,
+    isPrimary: true,
     headlineMetric: "+48% retention · +23% checkout conversion",
     summary:
       "Unified multi-product UI tokens and mobile-first payment components built from Figma directly into modular HTML, CSS, and JavaScript.",
@@ -120,6 +163,7 @@ export const caseStudies: CaseStudy[] = [
     year: "2025",
     client: "Porters Reserve (Queensland · Remote)",
     featured: true,
+    isPrimary: true,
     headlineMetric: "+31% lead completions · -38% bounce",
     summary:
       "Forensic UX audit and information-architecture overhaul identifying clarity gaps, trust breakers, and conversion bottlenecks across the buyer funnel.",
@@ -287,14 +331,17 @@ export const education: EducationItem[] = [
 export const skillGroups = [
   {
     label: "Engineering & Builders",
-    items: ["HTML", "CSS", "JavaScript", "React", "Framer", "Webflow", "Bubble", "WordPress"],
+    description: "Production front-end architecture, interactive UI states, and responsive web builders.",
+    items: ["HTML", "CSS", "JavaScript", "React", "TypeScript", "Framer", "Webflow", "Bubble", "WordPress"],
   },
   {
     label: "Design & Prototyping",
+    description: "Tokenized systems, high-fidelity prototypes, and AI-accelerated product messaging.",
     items: ["Figma", "Adobe XD", "Sketch", "Canva", "Agentic Workflows", "Design Systems", "Branding Assets"],
   },
   {
     label: "UX Audit & Research",
+    description: "Forensic heuristic evaluations, conversion teardowns, and WCAG accessibility audits.",
     items: [
       "Usability Auditing",
       "User Research",

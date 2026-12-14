@@ -3,22 +3,152 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    background-color: #F5F5F2;
+    color: #292929;
+    overflow-x: clip;
+  }
+
   body {
-    background-color: #0b0d12;
-    color: #eef0f4;
+    background-color: #F5F5F2;
+    color: #292929;
     font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  @media (min-width: 768px) {
+    body {
+      font-size: 17px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    body {
+      font-size: 18px;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
   }
 }
 
-/* Subtle atmospheric dot/grain backdrop matching the Sam Ortega template hero */
-.hero-atmosphere {
-  background-image:
-    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(43, 111, 240, 0.14), transparent 70%),
-    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 100% 100%, 24px 24px;
+@layer utilities {
+  /* Design system typography scale: Mobile -> Tablet (md) -> Desktop (lg) */
+  .type-h1 {
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    font-size: 36px;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+  @media (min-width: 768px) {
+    .type-h1 {
+      font-size: 48px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .type-h1 {
+      font-size: 64px;
+    }
+  }
+
+  .type-h2 {
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    font-size: 30px;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+  }
+  @media (min-width: 768px) {
+    .type-h2 {
+      font-size: 36px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .type-h2 {
+      font-size: 44px;
+    }
+  }
+
+  .type-h3 {
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    font-size: 22px;
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+  }
+  @media (min-width: 768px) {
+    .type-h3 {
+      font-size: 24px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .type-h3 {
+      font-size: 28px;
+    }
+  }
+
+  .type-body {
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  @media (min-width: 768px) {
+    .type-body {
+      font-size: 17px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .type-body {
+      font-size: 18px;
+    }
+  }
 }
 
-/* Subtle infinite horizontal marquee for hero filmstrip */
+/* Warm 2026 editorial grid & sunlit yellow radial aura */
+.hero-warm-aura {
+  background-image:
+    radial-gradient(ellipse 55% 60% at 74% 42%, rgba(253, 216, 53, 0.28), transparent 72%),
+    radial-gradient(ellipse 40% 40% at 15% 20%, rgba(253, 216, 53, 0.12), transparent 70%),
+    radial-gradient(rgba(41, 41, 41, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 36s linear infinite;
+}
+
+/* Subtle infinite horizontal marquee */
 @keyframes marquee {
   0% {
     transform: translateX(0);
@@ -36,18 +166,26 @@
   animation-play-state: paused;
 }
 
-/* Custom subtle dark scrollbar */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-spin-slow,
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+/* Warm editorial scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0b0d12;
+  background: #F5F5F2;
 }
 ::-webkit-scrollbar-thumb {
-  background: #252a35;
+  background: #D4D4CE;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #363d4d;
+  background: #858585;
 }

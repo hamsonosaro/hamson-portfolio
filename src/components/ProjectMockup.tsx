@@ -1,5 +1,16 @@
 import type { CaseStudy } from "@/data/portfolio";
-import { AlertTriangle, CheckCircle2, Code2, Layers, ShieldCheck, Smartphone, Sparkles } from "lucide-react";
+import {
+  AlertTriangle,
+  Building2,
+  CheckCircle2,
+  Code2,
+  Globe,
+  Layers,
+  MapPin,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+} from "lucide-react";
 
 interface Props {
   type: CaseStudy["mockupType"];
@@ -7,42 +18,120 @@ interface Props {
 }
 
 export default function ProjectMockup({ type, compact = false }: Props) {
+  if (type === "terka-nong") {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#EFECE4] via-[#F7F5EE] to-[#FDF2B8] p-4 sm:p-7">
+        {/* Subtle decorative warm ring */}
+        <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full border border-[#FDD835]/60 bg-[#FDD835]/20 blur-xl" />
+        <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#292929]/10 bg-white shadow-card">
+          {/* Browser Chrome */}
+          <div className="flex items-center justify-between gap-2 border-b border-[#E4E4DF] bg-[#FAF9F5] px-3 py-2 text-[11px] sm:px-3.5">
+            <div className="flex shrink-0 items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#292929]/20" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#292929]/20" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#FDD835]" />
+            </div>
+            <span className="flex min-w-0 items-center gap-1.5 truncate rounded-full border border-[#E4E4DF] bg-white px-2.5 py-0.5 font-mono text-[10px] text-[#292929]">
+              <Globe size={11} className="shrink-0 text-[#292929]" />
+              <span className="truncate">terka-nongpropertieshub.com</span>
+            </span>
+            <span className="shrink-0 rounded-full bg-[#FDD835] px-2 py-0.5 text-[10px] font-bold text-[#292929]">
+              LIVE
+            </span>
+          </div>
+
+          <div className={`grid gap-3.5 p-4 ${compact ? "grid-cols-1" : "sm:grid-cols-[1.25fr_0.95fr]"}`}>
+            {/* Property Discovery Showcase */}
+            <div className="space-y-3 rounded-xl border border-[#E4E4DF] bg-[#FAF9F5] p-3.5">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 font-display text-xs font-bold text-[#292929]">
+                  <Building2 size={14} className="text-[#292929]" /> Terka-Nong Properties Hub
+                </span>
+                <span className="rounded-full bg-[#292929] px-2 py-0.5 text-[10px] font-medium text-[#FDD835]">
+                  Verified Listings
+                </span>
+              </div>
+
+              <div className="rounded-lg border border-[#E4E4DF] bg-white p-2.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-semibold text-[#292929]">Luxury Terrace Duplex</span>
+                  <span className="font-mono font-bold text-[#292929]">₦85M</span>
+                </div>
+                <div className="mt-1 flex items-center gap-1 text-[10px] text-[#858585]">
+                  <MapPin size={10} /> Maitama · 4 Bed · Smart Access
+                </div>
+                <div className="mt-2.5 flex items-center gap-2">
+                  <span className="rounded-md bg-[#FDD835] px-2.5 py-1 text-[10px] font-bold text-[#292929]">
+                    Schedule Viewing
+                  </span>
+                  <span className="rounded-md border border-[#E4E4DF] px-2 py-1 text-[10px] font-medium text-[#292929]">
+                    Save Listing
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {!compact && (
+              <div className="flex flex-col justify-between rounded-xl border border-[#292929]/10 bg-[#292929] p-3.5 text-white">
+                <div>
+                  <span className="inline-block rounded-full bg-[#FDD835] px-2 py-0.5 text-[10px] font-bold text-[#292929]">
+                    UX Engineered
+                  </span>
+                  <p className="mt-2 font-display text-xs font-semibold text-white">
+                    Friction-Free Property Discovery
+                  </p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-white/75">
+                    Mobile-first filtering, instant trust verification, and 1-tap inquiry funnel.
+                  </p>
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-2.5 text-[10px]">
+                  <span className="text-[#FDD835]">Live Web + GitHub Repo</span>
+                  <span className="font-mono text-white/70">2026</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (type === "ercas-tokens") {
     return (
-      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#0e1628] via-[#121c33] to-[#1a2b52] p-4 sm:p-8">
-        <div className="w-full max-w-2xl rounded-xl border border-white/10 bg-[#0c101a]/95 shadow-2xl backdrop-blur">
-          <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 text-[11px] text-[#9aa1ad]">
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#292929] via-[#1f1f1f] to-[#161616] p-4 sm:p-7">
+        <div className="w-full max-w-2xl rounded-xl border border-white/10 bg-[#1a1a1a]/95 shadow-2xl">
+          <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 text-[11px] text-[#B5B5AE]">
             <span className="flex items-center gap-1.5 font-mono text-white">
-              <Code2 size={13} className="text-[#2b6ff0]" /> ercas-tokens.css
+              <Code2 size={13} className="text-[#FDD835]" /> ercas-tokens.css
             </span>
-            <span className="rounded-full bg-[#2b6ff0]/20 px-2 py-0.5 text-[10px] font-medium text-[#86b0fa]">
+            <span className="rounded-full bg-[#FDD835]/20 px-2.5 py-0.5 text-[10px] font-semibold text-[#FDD835]">
               Figma ↔ Code 1:1
             </span>
           </div>
           <div className={`grid gap-4 p-4 ${compact ? "grid-cols-1" : "sm:grid-cols-2"}`}>
-            <div className="space-y-2 rounded-lg border border-white/10 bg-[#121726] p-3 font-mono text-[11px] text-[#d2d6de]">
-              <p className="text-[#7c828e]">/* Semantic Surface Tokens */</p>
-              <p><span className="text-[#86b0fa]">--brand-primary:</span> #2B6FF0;</p>
-              <p><span className="text-[#86b0fa]">--checkout-ok:</span> #4ADE80;</p>
-              <p><span className="text-[#86b0fa]">--focus-ring:</span> 0 0 0 3px #2B6FF055;</p>
+            <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#232323] p-3 font-mono text-[11px] text-[#E5E5E0]">
+              <p className="text-[#858585]">/* Semantic Surface Tokens */</p>
+              <p><span className="text-[#FDD835]">--brand-accent:</span> #FDD835;</p>
+              <p><span className="text-[#FDD835]">--checkout-ok:</span> #4ADE80;</p>
+              <p><span className="text-[#FDD835]">--ink-primary:</span> #292929;</p>
               <div className="mt-2 flex gap-1.5 pt-1">
-                <span className="h-4 w-4 rounded bg-[#2b6ff0]" />
-                <span className="h-4 w-4 rounded bg-[#86b0fa]" />
+                <span className="h-4 w-4 rounded bg-[#FDD835]" />
+                <span className="h-4 w-4 rounded bg-[#292929] border border-white/25" />
                 <span className="h-4 w-4 rounded bg-[#4ade80]" />
-                <span className="h-4 w-4 rounded border border-white/20 bg-[#12151c]" />
+                <span className="h-4 w-4 rounded bg-[#F5F5F2]" />
               </div>
             </div>
             {!compact && (
-              <div className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#161c2c] p-3.5">
+              <div className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#252525] p-3.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-white">Instant Checkout</span>
                   <ShieldCheck size={14} className="text-[#4ade80]" />
                 </div>
                 <div className="my-2.5 space-y-2">
-                  <div className="h-7 rounded border border-[#2b6ff0]/60 bg-[#0b0d12] px-2.5 text-[11px] leading-7 text-white">
+                  <div className="h-7 rounded border border-[#FDD835]/50 bg-[#171717] px-2.5 text-[11px] leading-7 text-white">
                     ₦48,500.00 · Verified Card
                   </div>
-                  <div className="h-7 rounded bg-[#2b6ff0] text-center text-[11px] font-semibold leading-7 text-white">
+                  <div className="h-7 rounded bg-[#FDD835] text-center text-[11px] font-bold leading-7 text-[#292929]">
                     Pay Securely
                   </div>
                 </div>
@@ -57,42 +146,44 @@ export default function ProjectMockup({ type, compact = false }: Props) {
 
   if (type === "porters-audit") {
     return (
-      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#121622] via-[#192030] to-[#0d111a] p-4 sm:p-8">
-        <div className="w-full max-w-2xl rounded-xl border border-white/10 bg-[#0f131d] p-4 shadow-2xl">
-          <div className="mb-3 flex items-center justify-between text-[11px]">
-            <span className="font-semibold text-white">UX Audit Report · Conversion & Hierarchy</span>
-            <span className="rounded-full bg-[#4ade80]/15 px-2.5 py-0.5 font-medium text-[#4ade80]">
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#EFEFEA] via-[#F7F6F1] to-[#ECEAE2] p-4 sm:p-7">
+        <div className="w-full max-w-2xl rounded-xl border border-[#E4E4DF] bg-white p-4 shadow-card">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span className="font-display font-bold text-[#292929]">
+              UX Audit Report · Conversion & Hierarchy
+            </span>
+            <span className="rounded-full bg-[#FDD835] px-2.5 py-0.5 font-semibold text-[#292929]">
               14 Friction Nodes Resolved
             </span>
           </div>
           <div className={`grid gap-3 ${compact ? "grid-cols-1" : "sm:grid-cols-2"}`}>
-            <div className="rounded-lg border border-amber-400/30 bg-amber-400/5 p-3">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
+            <div className="rounded-lg border border-amber-300 bg-amber-50/70 p-3">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-800">
                 <AlertTriangle size={13} /> Before · Trust & Clarity Gap
               </div>
               <div className="mt-2.5 space-y-2">
-                <div className="h-3 w-3/4 rounded bg-white/15" />
-                <div className="h-2.5 w-full rounded bg-white/10" />
+                <div className="h-2.5 w-3/4 rounded bg-amber-900/15" />
+                <div className="h-2 w-full rounded bg-amber-900/10" />
                 <div className="flex gap-2 pt-1">
-                  <div className="h-6 w-20 rounded border border-white/20 bg-white/5" />
-                  <div className="h-6 w-20 rounded border border-white/20 bg-white/5" />
+                  <div className="h-6 w-20 rounded border border-amber-900/15 bg-white" />
+                  <div className="h-6 w-20 rounded border border-amber-900/15 bg-white" />
                 </div>
-                <p className="text-[10px] text-amber-200/80">Competing CTAs + buried social proof</p>
+                <p className="text-[10px] text-amber-900/80">Competing CTAs + buried proof</p>
               </div>
             </div>
             {!compact && (
-              <div className="rounded-lg border border-[#4ade80]/30 bg-[#4ade80]/5 p-3">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#4ade80]">
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800">
                   <CheckCircle2 size={13} /> After · Clear Conversion Path
                 </div>
                 <div className="mt-2.5 space-y-2">
-                  <div className="h-3 w-4/5 rounded bg-white/80" />
-                  <div className="h-2.5 w-2/3 rounded bg-white/30" />
+                  <div className="h-2.5 w-4/5 rounded bg-[#292929]/80" />
+                  <div className="h-2 w-2/3 rounded bg-[#292929]/25" />
                   <div className="flex items-center gap-2 pt-1">
-                    <div className="h-6 rounded bg-[#2b6ff0] px-3 text-[10px] font-semibold leading-6 text-white">
+                    <div className="h-6 rounded bg-[#292929] px-3 text-[10px] font-semibold leading-6 text-[#FDD835]">
                       Primary CTA
                     </div>
-                    <span className="text-[10px] text-[#4ade80]">+31% completions</span>
+                    <span className="text-[10px] font-semibold text-emerald-700">+31% completions</span>
                   </div>
                 </div>
               </div>
@@ -105,13 +196,13 @@ export default function ProjectMockup({ type, compact = false }: Props) {
 
   if (type === "pulseflow-ui") {
     return (
-      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#1b1630] via-[#131829] to-[#0d1018] p-4 sm:p-8">
-        <div className="w-full max-w-2xl rounded-xl border border-white/10 bg-[#101420] p-4 shadow-2xl">
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#292929] via-[#222220] to-[#191918] p-4 sm:p-7">
+        <div className="w-full max-w-2xl rounded-xl border border-white/10 bg-[#1F1F1D] p-4 shadow-2xl">
           <div className="mb-3 flex items-center justify-between">
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-white">
-              <Layers size={14} className="text-[#86b0fa]" /> PulseFlow Onboarding Primitives
+            <span className="flex items-center gap-1.5 font-display text-xs font-semibold text-white">
+              <Layers size={14} className="text-[#FDD835]" /> PulseFlow Onboarding Primitives
             </span>
-            <span className="font-mono text-[10px] text-[#4ade80]">A11y Score: 98</span>
+            <span className="font-mono text-[10px] text-[#FDD835]">A11y Score: 98</span>
           </div>
           <div className="space-y-2">
             {[
@@ -121,12 +212,12 @@ export default function ProjectMockup({ type, compact = false }: Props) {
             ].map((item) => (
               <div
                 key={item.step}
-                className="flex items-center justify-between rounded-lg border border-white/10 bg-[#171c2b] px-3 py-2 text-xs"
+                className="flex items-center justify-between rounded-lg border border-white/10 bg-[#292927] px-3 py-2 text-xs"
               >
-                <span className={item.done ? "text-white" : "text-[#9aa1ad]"}>{item.step}</span>
+                <span className={item.done ? "text-white" : "text-[#A3A39E]"}>{item.step}</span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                    item.done ? "bg-[#4ade80]/15 text-[#4ade80]" : "bg-[#2b6ff0]/20 text-[#86b0fa]"
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    item.done ? "bg-[#FDD835] text-[#292929]" : "bg-white/10 text-white"
                   }`}
                 >
                   {item.done ? "Shipped" : "Interactive"}
@@ -141,24 +232,24 @@ export default function ProjectMockup({ type, compact = false }: Props) {
 
   if (type === "finbridge-audit") {
     return (
-      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#0f1c24] via-[#121926] to-[#1a1524] p-4 sm:p-8">
-        <div className="w-full max-w-2xl rounded-xl border border-white/10 bg-[#0d121a] p-4 shadow-2xl">
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#EAE8E1] to-[#F6F5F0] p-4 sm:p-7">
+        <div className="w-full max-w-2xl rounded-xl border border-[#E4E4DF] bg-white p-4 shadow-card">
           <div className="mb-3 flex items-center justify-between text-xs">
-            <span className="font-semibold text-white">Heuristic Audit Matrix · KYB Flow</span>
-            <span className="rounded bg-rose-500/15 px-2 py-0.5 text-[10px] text-rose-300">
+            <span className="font-display font-bold text-[#292929]">Heuristic Audit Matrix · KYB Flow</span>
+            <span className="rounded-full bg-[#FDD835] px-2.5 py-0.5 text-[10px] font-bold text-[#292929]">
               19 fields → 3 stages
             </span>
           </div>
-          <div className="grid grid-cols-3 gap-2 text-center">
+          <div className="grid grid-cols-3 gap-1.5 text-center sm:gap-2">
             {[
               { label: "Visibility", before: "2/5", after: "5/5" },
               { label: "Error Recovery", before: "1/5", after: "5/5" },
               { label: "KYB Completion", before: "46%", after: "90%" },
             ].map((m) => (
-              <div key={m.label} className="rounded-lg border border-white/10 bg-[#151b28] p-2.5">
-                <p className="text-[10px] text-[#9aa1ad]">{m.label}</p>
-                <p className="mt-1 text-xs font-semibold text-[#4ade80]">
-                  <span className="mr-1 text-[#7c828e] line-through">{m.before}</span> → {m.after}
+              <div key={m.label} className="rounded-lg border border-[#E4E4DF] bg-[#FAF9F5] p-2 sm:p-2.5">
+                <p className="truncate text-[9px] text-[#858585] sm:text-[10px]">{m.label}</p>
+                <p className="mt-1 text-[11px] font-bold text-[#292929] sm:text-xs">
+                  <span className="mr-1 text-[#858585] line-through">{m.before}</span>→ {m.after}
                 </p>
               </div>
             ))}
@@ -170,23 +261,23 @@ export default function ProjectMockup({ type, compact = false }: Props) {
 
   if (type === "naijalend-mobile") {
     return (
-      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#121e2b] via-[#131823] to-[#1e1a29] p-4 sm:p-8">
-        <div className="flex items-center gap-4">
-          <div className="w-56 rounded-2xl border border-white/15 bg-[#0f141e] p-3.5 shadow-2xl">
-            <div className="mb-2 flex items-center justify-between text-[10px] text-[#9aa1ad]">
-              <span className="flex items-center gap-1 text-white font-semibold">
-                <Smartphone size={11} className="text-[#2b6ff0]" /> NaijaLend
-              </span>
-              <span className="text-[#4ade80]">LCP 1.1s</span>
-            </div>
-            <p className="text-[10px] text-[#9aa1ad]">Monthly Repayment</p>
-            <p className="text-lg font-bold text-white">₦64,200</p>
-            <div className="my-2.5 h-1.5 w-full rounded-full bg-white/10">
-              <div className="h-1.5 w-2/3 rounded-full bg-[#2b6ff0]" />
-            </div>
-            <div className="rounded-lg bg-[#2b6ff0] py-1.5 text-center text-[11px] font-semibold text-white">
-              Apply in 2 mins
-            </div>
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#292929] to-[#1B1B19] p-4 sm:p-7">
+        <div className="w-56 rounded-2xl border border-white/15 bg-white p-3.5 shadow-2xl">
+          <div className="mb-2 flex items-center justify-between text-[10px] text-[#858585]">
+            <span className="flex items-center gap-1 font-semibold text-[#292929]">
+              <Smartphone size={11} className="text-[#292929]" /> NaijaLend
+            </span>
+            <span className="rounded bg-[#FDD835] px-1.5 py-0.5 font-mono font-bold text-[#292929]">
+              LCP 1.1s
+            </span>
+          </div>
+          <p className="text-[10px] text-[#858585]">Monthly Repayment</p>
+          <p className="font-display text-lg font-bold text-[#292929]">₦64,200</p>
+          <div className="my-2.5 h-1.5 w-full rounded-full bg-[#EFEFEA]">
+            <div className="h-1.5 w-2/3 rounded-full bg-[#FDD835]" />
+          </div>
+          <div className="rounded-lg bg-[#292929] py-1.5 text-center text-[11px] font-semibold text-[#FDD835]">
+            Apply in 2 mins
           </div>
         </div>
       </div>
@@ -194,22 +285,24 @@ export default function ProjectMockup({ type, compact = false }: Props) {
   }
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#231727] via-[#151824] to-[#0e131f] p-4 sm:p-8">
-      <div className="w-full max-w-2xl rounded-xl border border-white/10 bg-[#10141f] p-4 shadow-2xl">
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#EFECE4] to-[#FAF8F2] p-4 sm:p-7">
+      <div className="w-full max-w-2xl rounded-xl border border-[#E4E4DF] bg-white p-4 shadow-card">
         <div className="mb-3 flex items-center justify-between text-xs">
-          <span className="flex items-center gap-1.5 font-semibold text-white">
-            <Sparkles size={13} className="text-[#86b0fa]" /> CartPulse Checkout Audit
+          <span className="flex items-center gap-1.5 font-display font-bold text-[#292929]">
+            <Sparkles size={13} className="text-[#292929]" /> CartPulse Checkout Audit
           </span>
-          <span className="text-[11px] text-[#4ade80]">+27% order completion</span>
+          <span className="rounded-full bg-[#FDD835] px-2.5 py-0.5 text-[11px] font-bold text-[#292929]">
+            +27% completion
+          </span>
         </div>
         <div className="space-y-2 text-[11px]">
-          <div className="flex items-center justify-between rounded-lg border border-white/10 bg-[#161c2b] px-3 py-2">
-            <span className="text-[#d2d6de]">Upfront shipping & fee disclosure</span>
-            <span className="text-[#4ade80]">Fixed</span>
+          <div className="flex items-center justify-between rounded-lg border border-[#E4E4DF] bg-[#FAF9F5] px-3 py-2">
+            <span className="text-[#292929]">Upfront shipping & fee disclosure</span>
+            <span className="font-semibold text-emerald-700">Fixed</span>
           </div>
-          <div className="flex items-center justify-between rounded-lg border border-white/10 bg-[#161c2b] px-3 py-2">
-            <span className="text-[#d2d6de]">iOS Safari 44×44px tap targets + autofill</span>
-            <span className="text-[#4ade80]">Verified</span>
+          <div className="flex items-center justify-between rounded-lg border border-[#E4E4DF] bg-[#FAF9F5] px-3 py-2">
+            <span className="text-[#292929]">iOS Safari 44×44px tap targets + autofill</span>
+            <span className="font-semibold text-emerald-700">Verified</span>
           </div>
         </div>
       </div>

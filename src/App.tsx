@@ -1,13 +1,21 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
+  Briefcase,
   Check,
   Copy,
+  ExternalLink,
   Github,
+  Globe,
   Linkedin,
   Mail,
+  Menu,
+  Play,
+  ShieldCheck,
   Sparkles,
+  TrendingUp,
   X,
 } from "lucide-react";
 import {
@@ -15,6 +23,7 @@ import {
   education,
   experiences,
   explorations,
+  heroStats,
   metaStrip,
   profile,
   skillGroups,
@@ -24,102 +33,497 @@ import {
 import ProjectMockup from "./components/ProjectMockup";
 import ExplorationVisual from "./components/ExplorationVisual";
 import CaseStudyModal from "./components/CaseStudyModal";
+import ProjectPromptModal from "./components/ProjectPromptModal";
 
-type FilterOption = "All" | Discipline;
+type FilterOption = "All" | "Primary" | Discipline;
+
+const navItems = [
+  { id: "home", label: "Home", href: "#home" },
+  { id: "about", label: "About", href: "#about" },
+  { id: "skills", label: "Skills", href: "#skills" },
+  { id: "projects", label: "Projects", href: "#projects" },
+  { id: "contact", label: "Contact", href: "#contact" },
+];
+
+function StatIcon({ icon }: { icon: (typeof heroStats)[number]["icon"] }) {
+  switch (icon) {
+    case "briefcase":
+      return <Briefcase size={16} className="text-[#292929]" />;
+    case "trending":
+      return <TrendingUp size={16} className="text-[#292929]" />;
+    case "sparkles":
+      return <Sparkles size={16} className="text-[#292929]" />;
+    case "shield":
+      return <ShieldCheck size={16} className="text-[#292929]" />;
+  }
+}
 
 export default function App() {
   const [filter, setFilter] = useState<FilterOption>("All");
   const [showAllWork, setShowAllWork] = useState(false);
   const [activeStudy, setActiveStudy] = useState<CaseStudy | null>(null);
+  const [promptProject, setPromptProject] = useState<CaseStudy | null>(null);
   const [contactOpen, setContactOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [activeNav, setActiveNav] = useState("home");
+  const copyTimerRef = useRef<number | null>(null);
 
-  const filteredStudies =
+  const primaryFlagship =
+    caseStudies.find((s) => s.id === "terka-nong-properties") ?? caseStudies[0];
+  const secondaryStudies = caseStudies.filter((s) => s.id !== primaryFlagship?.id);
+
+  const filteredSecondary =
     filter === "All"
       ? showAllWork
-        ? caseStudies
-        : caseStudies.filter((s) => s.featured)
-      : caseStudies.filter((s) => s.discipline === filter);
+        ? secondaryStudies
+        : secondaryStudies.filter((s) => s.featured)
+      : filter === "Primary"
+      ? secondaryStudies.filter((s) => s.isPrimary)
+      : secondaryStudies.filter((s) => s.discipline === filter);
+
+  const showFlagship =
+    Boolean(primaryFlagship) &&
+    (filter === "All" || filter === "Primary" || filter === primaryFlagship.discipline);
 
   const heroStrip = [...caseStudies, ...caseStudies];
 
-  function copyEmail() {
-    navigator.clipboard?.writeText(profile.email);
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2000);
+  useEffect(() => {
+    const sections = navItems
+      .map((item) => document.getElementById(item.id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (window.scrollY < 80) {
+          setActiveNav("home");
+          return;
+        }
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveNav(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: "-35% 0px -55% 0px" }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const anyModalOpen = Boolean(activeStudy || promptProject || contactOpen);
+    if (!anyModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [activeStudy, promptProject, contactOpen]);
+
+  useEffect(() => {
+    if (!contactOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setContactOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [contactOpen]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 768) setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  async function copyEmail() {
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(profile.email);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied) {
+      const textarea = document.createElement("textarea");
+      textarea.value = profile.email;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        copied = false;
+      }
+      document.body.removeChild(textarea);
+    }
+
+    if (copied) {
+      setCopiedEmail(true);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopiedEmail(false), 2000);
+    }
+  }
+
+  function handleProjectCardClick(study: CaseStudy) {
+    if (study.liveUrl || study.githubUrl) {
+      setPromptProject(study);
+    } else {
+      setActiveStudy(study);
+    }
   }
 
   return (
-    <div className="min-h-screen bg-[#0b0d12] text-[#eef0f4]">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[#252a35]/70 bg-[#0b0d12]/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-          <a href="#" className="flex items-center gap-2.5" aria-label="Hamson Phillips home">
-            <span className="h-5 w-5 rounded-full bg-gradient-to-tr from-[#1d4ed8] via-[#2b6ff0] to-[#86b0fa] shadow-[0_0_14px_rgba(43,111,240,0.6)]" />
-            <span className="text-sm font-semibold tracking-tight text-white">Hamson</span>
+    <div className="min-h-screen bg-[#F5F5F2] text-[#292929]">
+      {/* Top Sticky Navbar */}
+      <header className="sticky top-0 z-40 border-b border-[#E4E4DF]/80 bg-[#F5F5F2]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <a
+            href="#home"
+            className="flex items-center gap-2.5"
+            aria-label="Hamson Phillips home"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FDD835] font-display text-base font-bold text-[#292929] shadow-sm">
+              H
+            </span>
+            <div className="leading-tight">
+              <span className="block font-display text-sm font-bold tracking-tight text-[#292929]">
+                HAMSON PHILLIPS
+              </span>
+              <span className="block text-[11px] font-medium text-[#858585]">
+                {profile.domain}
+              </span>
+            </div>
           </a>
 
-          <nav className="flex items-center gap-6 text-xs font-medium text-[#9aa1ad] sm:gap-8 sm:text-sm" aria-label="Primary">
-            <a href="#work" className="transition hover:text-white">Work</a>
-            <a href="#about" className="transition hover:text-white">About</a>
-            <a href="#explorations" className="transition hover:text-white">Explorations</a>
+          {/* Desktop Navigation */}
+          <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
+            {navItems.map((item) => {
+              const isActive = activeNav === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => setActiveNav(item.id)}
+                  className={`relative py-1 text-sm font-medium transition ${
+                    isActive ? "font-semibold text-[#292929]" : "text-[#858585] hover:text-[#292929]"
+                  }`}
+                >
+                  {item.label}
+                  {isActive && (
+                    <span className="absolute inset-x-0 -bottom-1 h-[3px] rounded-full bg-[#FDD835]" />
+                  )}
+                </a>
+              );
+            })}
           </nav>
 
-          <button
-            onClick={() => setContactOpen(true)}
-            className="rounded-full bg-[#2b6ff0] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1f5fd6]"
-          >
-            Hire / Audit
-          </button>
+          {/* Right CTA + Mobile Toggle */}
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={() => setContactOpen(true)}
+              className="hidden rounded-full bg-[#292929] px-5 py-2 text-xs font-semibold text-white transition hover:bg-black sm:inline-flex sm:items-center sm:gap-2"
+            >
+              <span className="h-2 w-2 rounded-full bg-[#FDD835]" />
+              Hire / Book Audit
+            </button>
+
+            <button
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E4E4DF] bg-white text-[#292929] md:hidden"
+            >
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
         </div>
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div className="border-t border-[#E4E4DF] bg-white px-4 py-4 md:hidden">
+            <nav className="flex flex-col gap-2" aria-label="Mobile navigation">
+              {navItems.map((item) => (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => {
+                    setActiveNav(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium ${
+                    activeNav === item.id
+                      ? "bg-[#FDD835] font-bold text-[#292929]"
+                      : "text-[#292929] hover:bg-[#F5F5F2]"
+                  }`}
+                >
+                  {item.label}
+                  <ArrowRight size={14} />
+                </a>
+              ))}
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setContactOpen(true);
+                }}
+                className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#292929] px-4 py-3 text-sm font-semibold text-[#FDD835]"
+              >
+                Hire / Book UX Audit
+              </button>
+            </nav>
+          </div>
+        )}
       </header>
 
       <main>
-        {/* Hero */}
-        <section className="hero-atmosphere relative overflow-hidden pt-14 sm:pt-20">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <h1 className="text-center text-[clamp(3.2rem,11.2vw,8.6rem)] font-black leading-[0.94] tracking-[-0.045em] text-white">
-              {profile.name}
-            </h1>
+        {/* HERO SECTION (Reference Patterned Split Editorial Layout) */}
+        <section id="home" className="hero-warm-aura relative scroll-mt-20 overflow-hidden pt-10 pb-12 sm:pt-14 lg:pt-16 lg:pb-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-8">
+              {/* Left Column: Intro, H1, CTAs, 4-Column Stats Box */}
+              <div className="relative z-10">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-[#858585]">
+                    {profile.heroEyebrow}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E4DF] bg-white px-3 py-1 text-xs font-medium text-[#292929] shadow-sm">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    {profile.availability}
+                  </span>
+                </div>
 
-            <div className="mt-8 max-w-xl">
-              <p className="text-base font-medium leading-relaxed text-[#d2d6de] sm:text-lg">
-                {profile.heroHeadline}
-              </p>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#9aa1ad]">
-                {profile.heroSubline}
-              </p>
+                <h1 className="type-h1 mt-4 text-[#292929]">
+                  {profile.name}
+                  <span className="mt-2 block text-[#292929]">
+                    <span className="inline-block rounded-2xl bg-[#FDD835] px-3.5 py-1 text-[#292929] shadow-sm">
+                      UX Engineer
+                    </span>{" "}
+                    <span className="text-[#292929]">&amp; Auditor</span>
+                  </span>
+                </h1>
+
+                <p className="type-body mt-5 max-w-xl text-[#858585]">
+                  {profile.heroHeadline}
+                </p>
+
+                {/* Primary CTA + Secondary Action Row */}
+                <div className="mt-7 flex flex-wrap items-center gap-4">
+                  <a
+                    href="#projects"
+                    className="inline-flex items-center gap-2.5 rounded-full bg-[#FDD835] px-6 py-3.5 font-display text-sm font-bold text-[#292929] shadow-glow transition hover:-translate-y-0.5 hover:bg-[#F4CA16]"
+                  >
+                    View My Work <ArrowRight size={17} />
+                  </a>
+
+                  <button
+                    onClick={() => setContactOpen(true)}
+                    className="group inline-flex items-center gap-3 rounded-full border border-[#E4E4DF] bg-white py-2 pl-2 pr-5 text-left shadow-sm transition hover:border-[#292929]"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#292929] text-[#FDD835] transition group-hover:scale-105">
+                      <Play size={14} className="ml-0.5 fill-current" />
+                    </span>
+                    <span className="leading-tight">
+                      <span className="block text-xs font-bold text-[#292929]">Book 20-Min Intro</span>
+                      <span className="block text-[11px] text-[#858585]">Audit &amp; Engineering</span>
+                    </span>
+                  </button>
+                </div>
+
+                {/* 4-Column Metrics Card (Matching Reference Image Stats Bar) */}
+                <div className="mt-9 overflow-hidden rounded-2xl border border-[#E4E4DF] bg-white shadow-card">
+                  <div className="grid grid-cols-2 divide-y divide-[#E4E4DF] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                    {heroStats.map((stat) => (
+                      <div key={stat.label} className="p-4 sm:p-5">
+                        <div className="flex items-center justify-between">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFF6C4]">
+                            <StatIcon icon={stat.icon} />
+                          </span>
+                        </div>
+                        <p className="mt-3 font-display text-2xl font-bold tracking-tight text-[#292929] sm:text-[26px]">
+                          {stat.value}
+                        </p>
+                        <p className="mt-0.5 whitespace-pre-line text-xs leading-snug text-[#858585]">
+                          {stat.label}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Portrait Centerpiece + Floating Cards + Social Rail */}
+              <div className="relative mx-auto flex w-full max-w-md flex-col items-center lg:max-w-none lg:flex-row lg:justify-end">
+                <div className="relative w-full max-w-[380px] sm:max-w-[420px]">
+                  {/* Orbital Decorative Rings & Sunlit Glow */}
+                  <div
+                    aria-hidden="true"
+                    className="animate-spin-slow pointer-events-none absolute -inset-4 rounded-full border border-dashed border-[#292929]/15"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-6 -top-6 h-44 w-44 rounded-full bg-[#FDD835]/40 blur-3xl"
+                  />
+
+                  {/* Portrait Container */}
+                  <div className="relative aspect-[4/4.6] overflow-hidden rounded-[32px] border-4 border-white bg-[#EAE8E1] shadow-2xl">
+                    <img
+                      src="/avatar.jpg"
+                      alt="Hamson Phillips — UX Engineer and UX Auditor"
+                      className="h-full w-full object-cover object-top"
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#292929]/55 to-transparent" />
+                    <div className="absolute left-4 top-4">
+                      <span className="inline-flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-[#292929] shadow-sm backdrop-blur">
+                        <span className="h-2 w-2 rounded-full bg-[#FDD835]" />
+                        Abuja · Queensland Remote
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Floating Role Card (Top Right - matching reference pattern) */}
+                  <div className="animate-float-slow mt-4 rounded-2xl border border-[#E4E4DF] bg-white p-3.5 shadow-card sm:absolute sm:-right-6 sm:top-6 sm:mt-0 sm:max-w-[235px]">
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FDD835] text-[#292929]">
+                        <Sparkles size={17} />
+                      </span>
+                      <div>
+                        <p className="font-display text-xs font-bold uppercase tracking-wider text-[#292929]">
+                          UX Engineer &amp; Auditor
+                        </p>
+                        <p className="mt-0.5 text-[11px] leading-snug text-[#858585]">
+                          Turning user friction into clean, high-converting digital products.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Floating Selected Works Card (Bottom Right - matching reference pattern) */}
+                  <a
+                    href="#projects"
+                    className="group mt-3 flex items-center justify-between gap-4 rounded-2xl border border-[#E4E4DF] bg-white px-4 py-3 shadow-card transition hover:-translate-y-0.5 hover:border-[#FDD835] sm:absolute sm:-bottom-4 sm:-right-4 sm:mt-0"
+                  >
+                    <div>
+                      <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#858585]">
+                        Portfolio
+                      </span>
+                      <span className="font-display text-sm font-bold text-[#292929]">
+                        Selected Works
+                      </span>
+                    </div>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FDD835] text-[#292929] transition group-hover:translate-x-0.5">
+                      <ArrowRight size={16} />
+                    </span>
+                  </a>
+                </div>
+
+                {/* Vertical Social Rail (Right Edge on Desktop, Row on Mobile/Tablet) */}
+                <div className="mt-5 flex flex-wrap justify-center gap-2.5 lg:ml-6 lg:mt-0 lg:flex-col">
+                  {[
+                    { label: "GitHub", href: profile.github, icon: <Github size={15} /> },
+                    { label: "LinkedIn", href: profile.linkedin, icon: <Linkedin size={15} /> },
+                    { label: "Website", href: profile.website, icon: <Globe size={15} /> },
+                    { label: "Email", href: `mailto:${profile.email}`, icon: <Mail size={15} /> },
+                  ].map((social) => (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target={social.href.startsWith("http") ? "_blank" : undefined}
+                      rel={social.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                      className="inline-flex items-center gap-2 rounded-xl border border-[#E4E4DF] bg-white px-3 py-2 text-xs font-semibold text-[#292929] shadow-sm transition hover:border-[#FDD835] hover:bg-[#FFF6C4]"
+                    >
+                      {social.icon}
+                      <span>{social.label}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Hero Scroll & Tagline Strip (Matching Reference Pattern) */}
+            <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#E4E4DF] pt-5 text-xs font-medium text-[#858585]">
+              <a
+                href="#projects"
+                className="inline-flex items-center gap-2.5 font-mono uppercase tracking-[0.2em] text-[#292929] transition hover:text-black"
+              >
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#FDD835]">
+                  <ArrowDown size={11} />
+                </span>
+                Scroll to Explore
+              </a>
+              <span className="font-mono uppercase tracking-[0.2em] text-[#858585]">
+                Design · Audit · Engineer
+              </span>
             </div>
           </div>
 
-          {/* Horizontal Showcase Strip */}
-          <div className="mt-12 overflow-hidden py-2">
+          {/* Horizontal Showcase Marquee Strip */}
+          <div className="mt-8 overflow-hidden py-2">
             <div className="animate-marquee flex w-max gap-4 px-4">
-              {heroStrip.map((study, idx) => (
-                <button
-                  key={`${study.id}-${idx}`}
-                  onClick={() => setActiveStudy(study)}
-                  className="group relative h-40 w-64 shrink-0 overflow-hidden rounded-xl border border-[#252a35] bg-[#12151c] text-left transition hover:border-[#2b6ff0]/70 sm:h-48 sm:w-80"
-                >
-                  <ProjectMockup type={study.mockupType} compact />
-                  <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/90 via-black/60 to-transparent px-3.5 pb-2.5 pt-6">
-                    <span className="truncate text-xs font-semibold text-white">{study.title}</span>
-                    <span className="ml-2 shrink-0 text-[10px] text-[#86b0fa]">{study.discipline}</span>
-                  </div>
-                </button>
-              ))}
+              {heroStrip.map((study, idx) => {
+                const isDuplicate = idx >= caseStudies.length;
+                return (
+                  <button
+                    key={`${study.id}-${idx}`}
+                    type="button"
+                    tabIndex={isDuplicate ? -1 : 0}
+                    aria-hidden={isDuplicate || undefined}
+                    onClick={() => handleProjectCardClick(study)}
+                    className="group relative h-36 w-64 shrink-0 overflow-hidden rounded-2xl border border-[#E4E4DF] bg-white text-left shadow-sm transition hover:border-[#FDD835] sm:h-44 sm:w-80"
+                  >
+                    <ProjectMockup type={study.mockupType} compact />
+                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#292929]/90 via-[#292929]/65 to-transparent px-3.5 pb-2.5 pt-6">
+                      <span className="truncate font-display text-xs font-semibold text-white">
+                        {study.title}
+                      </span>
+                      <span className="ml-2 shrink-0 rounded-full bg-[#FDD835] px-2 py-0.5 text-[10px] font-bold text-[#292929]">
+                        {study.isPrimary ? "Primary" : study.discipline}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* 4-Column Metadata Strip */}
-          <div className="mt-12 border-y border-[#252a35]">
-            <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 py-7 sm:px-8 lg:grid-cols-4">
+          <div className="mt-8 border-y border-[#E4E4DF] bg-white/70">
+            <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-4 lg:px-8">
               {metaStrip.map((item) => (
                 <div key={item.label}>
-                  <dt className="text-xs font-medium text-[#7c828e]">{item.label}</dt>
-                  <dd className="mt-1.5 flex items-center gap-2 text-xs font-medium text-[#eef0f4] sm:text-sm">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-[#858585]">
+                    {item.label}
+                  </dt>
+                  <dd className="mt-1.5 flex items-center gap-2 text-sm font-semibold text-[#292929]">
                     {item.available && (
-                      <span className="inline-block h-2 w-2 rounded-full bg-[#4ade80] shadow-[0_0_8px_#4ade80]" />
+                      <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
                     )}
                     {item.value}
                   </dd>
@@ -129,29 +533,33 @@ export default function App() {
           </div>
         </section>
 
-        {/* Selected Work */}
-        <section id="work" className="mx-auto max-w-5xl px-5 py-24 sm:px-8">
-          <div className="text-center">
-            <p className="text-xs font-medium uppercase tracking-widest text-[#7c828e]">Selected work</p>
-            <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Recent case studies.
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-sm text-[#9aa1ad]">
-              UX engineering builds, design systems, and conversion-focused UX audits built for teams that ship.
-            </p>
+        {/* PROJECTS SECTION */}
+        <section id="projects" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#FDD835] px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-[#292929]">
+                Featured &amp; Primary Projects
+              </span>
+              <h2 className="type-h2 mt-3 text-[#292929]">
+                Selected work that ships &amp; converts.
+              </h2>
+              <p className="type-body mt-2.5 max-w-2xl text-[#858585]">
+                Explore my primary live platforms, production UX engineering builds, and forensic UX audits.
+              </p>
+            </div>
 
             {/* Filter Pills */}
-            <div className="mt-6 inline-flex flex-wrap justify-center gap-2 rounded-full border border-[#252a35] bg-[#12151c] p-1">
-              {(["All", "UX Engineering", "UX Auditing"] as FilterOption[]).map((opt) => {
+            <div className="inline-flex flex-wrap gap-1.5 rounded-full border border-[#E4E4DF] bg-white p-1.5 shadow-sm">
+              {(["All", "Primary", "UX Engineering", "UX Auditing"] as FilterOption[]).map((opt) => {
                 const active = filter === opt;
                 return (
                   <button
                     key={opt}
                     onClick={() => setFilter(opt)}
-                    className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                    className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                       active
-                        ? "bg-[#2b6ff0] text-white"
-                        : "text-[#9aa1ad] hover:text-white"
+                        ? "bg-[#FDD835] text-[#292929] shadow-sm"
+                        : "text-[#858585] hover:text-[#292929]"
                     }`}
                   >
                     {opt}
@@ -161,30 +569,154 @@ export default function App() {
             </div>
           </div>
 
-          <div className="mt-12 space-y-8">
-            {filteredStudies.map((study) => (
+          {/* PRIMARY FLAGSHIP PROJECT SPOTLIGHT (Terka-Nong Properties Hub) */}
+          {showFlagship && (
+            <article
+              onClick={() => setPromptProject(primaryFlagship)}
+              className="group mt-10 cursor-pointer overflow-hidden rounded-3xl border-2 border-[#FDD835] bg-white shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover"
+            >
+              <div className="grid lg:grid-cols-[1.08fr_0.92fr]">
+                {/* Visual Preview */}
+                <div className="relative min-h-[260px] sm:min-h-[340px] lg:min-h-[390px]">
+                  <ProjectMockup type={primaryFlagship.mockupType} />
+                  <div className="absolute left-4 top-4 flex flex-wrap gap-2">
+                    <span className="rounded-full bg-[#FDD835] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#292929] shadow-sm">
+                      ★ Primary Project
+                    </span>
+                    <span className="rounded-full bg-[#292929] px-3 py-1 text-xs font-semibold text-white">
+                      {primaryFlagship.year} · Live
+                    </span>
+                  </div>
+                </div>
+
+                {/* Details + Direct Action Buttons */}
+                <div className="flex flex-col justify-between p-6 sm:p-8 lg:p-10">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#858585]">
+                      <span>{primaryFlagship.client}</span>
+                      <span>·</span>
+                      <span>{primaryFlagship.role}</span>
+                    </div>
+
+                    <h3 className="type-h3 mt-3 text-[#292929] transition group-hover:text-black">
+                      {primaryFlagship.title}
+                    </h3>
+
+                    <p className="type-body mt-3 text-[#858585]">
+                      {primaryFlagship.summary}
+                    </p>
+
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {primaryFlagship.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-full border border-[#E4E4DF] bg-[#F5F5F2] px-3 py-1 text-xs font-medium text-[#292929]"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Interactive Prompt Trigger & Direct Links */}
+                  <div className="mt-8 space-y-3 border-t border-[#E4E4DF] pt-6">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPromptProject(primaryFlagship);
+                        }}
+                        className="inline-flex items-center gap-2 rounded-full bg-[#FDD835] px-6 py-3 font-display text-sm font-bold text-[#292929] shadow-glow transition hover:bg-[#F4CA16]"
+                      >
+                        Launch Project / GitHub <ArrowUpRight size={16} />
+                      </button>
+
+                      <a
+                        href={primaryFlagship.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E4DF] bg-[#FAF9F5] px-4 py-2.5 text-xs font-semibold text-[#292929] transition hover:border-[#292929] hover:bg-white"
+                      >
+                        <Globe size={14} /> terka-nongpropertieshub.com <ExternalLink size={12} />
+                      </a>
+
+                      <a
+                        href={primaryFlagship.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E4DF] bg-[#292929] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-black"
+                      >
+                        <Github size={14} /> GitHub Repo <ArrowUpRight size={12} />
+                      </a>
+                    </div>
+                    <p className="text-xs text-[#858585]">
+                      Click anywhere on this project card or its button to visit{" "}
+                      <span className="font-semibold text-[#292929]">terka-nongpropertieshub.com</span>{" "}
+                      or open the GitHub repository.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </article>
+          )}
+
+          {/* OTHER PRIMARY & FEATURED CASE STUDIES GRID */}
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {filteredSecondary.map((study) => (
               <article
                 key={study.id}
                 onClick={() => setActiveStudy(study)}
-                className="group cursor-pointer overflow-hidden rounded-2xl border border-[#252a35] bg-[#12151c] transition duration-300 hover:-translate-y-0.5 hover:border-[#2b6ff0]/60"
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-[#E4E4DF] bg-white shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover"
               >
-                <div className="relative h-64 overflow-hidden sm:h-[380px]">
+                <div className="relative h-60 overflow-hidden sm:h-72">
                   <ProjectMockup type={study.mockupType} />
-                  <span className="absolute right-4 top-4 rounded-full border border-white/10 bg-[#0b0d12]/80 px-3 py-1 text-[11px] font-medium text-[#86b0fa] backdrop-blur">
-                    {study.discipline}
-                  </span>
+                  <div className="absolute left-4 top-4 flex items-center gap-2">
+                    {study.isPrimary && (
+                      <span className="rounded-full bg-[#FDD835] px-3 py-1 text-[11px] font-bold text-[#292929]">
+                        Primary
+                      </span>
+                    )}
+                    <span className="rounded-full bg-[#292929]/90 px-3 py-1 text-[11px] font-medium text-white backdrop-blur">
+                      {study.discipline}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex flex-col justify-between gap-2 border-t border-[#252a35] bg-[#12151c] px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+                <div className="flex flex-1 flex-col justify-between p-6">
                   <div>
-                    <h3 className="text-base font-semibold text-white transition group-hover:text-[#86b0fa]">
+                    <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#858585]">
+                      <span>{study.client}</span>
+                      <span>{study.year}</span>
+                    </div>
+                    <h3 className="type-h3 mt-2 text-[#292929] transition group-hover:text-black">
                       {study.title}
                     </h3>
-                    <p className="mt-0.5 text-xs text-[#9aa1ad]">{study.headlineMetric}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-[#858585]">
+                      {study.summary}
+                    </p>
                   </div>
-                  <div className="flex items-center gap-3 text-xs text-[#7c828e]">
-                    <span>{study.year} · {study.role}</span>
-                    <ArrowUpRight size={15} className="text-[#9aa1ad] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E4DF] pt-4">
+                    <span className="rounded-full bg-[#FFF6C4] px-3 py-1 text-xs font-semibold text-[#292929]">
+                      {study.headlineMetric}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveStudy(study);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-bold text-[#292929] focus:outline-none focus:ring-2 focus:ring-[#FDD835]"
+                    >
+                      Inspect Case Study{" "}
+                      <ArrowUpRight
+                        size={15}
+                        className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </button>
                   </div>
                 </div>
               </article>
@@ -195,247 +727,373 @@ export default function App() {
             <div className="mt-10 text-center">
               <button
                 onClick={() => setShowAllWork((prev) => !prev)}
-                className="inline-flex items-center gap-2 rounded-full bg-[#2b6ff0] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1f5fd6]"
+                className="inline-flex items-center gap-2 rounded-full border border-[#E4E4DF] bg-white px-6 py-3 font-display text-xs font-bold text-[#292929] shadow-sm transition hover:border-[#292929] hover:bg-[#FDD835]"
               >
-                {showAllWork ? "Show featured only" : "See all work (6)"}
+                {showAllWork ? "Show featured projects only" : `View all ${caseStudies.length} projects`}
                 <ArrowRight size={14} />
               </button>
             </div>
           )}
         </section>
 
-        {/* About */}
-        <section id="about" className="border-t border-[#252a35] py-24">
-          <div className="mx-auto max-w-2xl px-5 sm:px-8">
-            <div className="flex justify-center">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#252a35] bg-[#12151c] px-3.5 py-1.5 text-xs font-medium text-[#d2d6de]">
-                <span className="h-2 w-2 rounded-full bg-[#4ade80] shadow-[0_0_8px_#4ade80]" />
-                Open for new projects · 3-day notice
-              </span>
-            </div>
+        {/* ABOUT & EXPERIENCE SECTION */}
+        <section id="about" className="scroll-mt-20 border-t border-[#E4E4DF] bg-white/50 py-20 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
+              {/* Left: Editorial Bio */}
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#FDD835] px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-[#292929]">
+                  About Hamson
+                </span>
+                <h2 className="type-h2 mt-3 text-[#292929]">
+                  {profile.aboutHeading}
+                </h2>
+                <div className="type-body mt-5 space-y-4 text-[#858585]">
+                  {profile.aboutParagraphs.map((para) => (
+                    <p key={para}>{para}</p>
+                  ))}
+                </div>
 
-            {/* Portrait Card (Attachment 2 Avatar Replacement) */}
-            <div className="mx-auto mt-10 max-w-[390px]">
-              <div className="relative aspect-[4/4.4] overflow-hidden rounded-3xl border border-[#252a35] bg-[#191d26] shadow-2xl">
-                <img
-                  src="/avatar.jpg"
-                  alt="Hamson Phillips — UX Engineer and UX Auditor"
-                  className="h-full w-full object-cover object-top"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-4">
-                  <span className="inline-block rounded-full border border-white/15 bg-black/50 px-3 py-1 text-[11px] font-medium text-white backdrop-blur">
-                    Hamson Phillips — UX Engineer & Auditor
-                  </span>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <button
+                    onClick={() => setContactOpen(true)}
+                    className="rounded-full bg-[#FDD835] px-6 py-3 font-display text-xs font-bold text-[#292929] shadow-sm transition hover:bg-[#F4CA16]"
+                  >
+                    Book a 20-minute chat
+                  </button>
+                  <a
+                    href={profile.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E4DF] bg-white px-4 py-2.5 text-xs font-semibold text-[#292929] transition hover:border-[#292929]"
+                  >
+                    <Github size={14} /> GitHub
+                  </a>
+                  <a
+                    href={profile.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E4DF] bg-white px-4 py-2.5 text-xs font-semibold text-[#292929] transition hover:border-[#292929]"
+                  >
+                    <Linkedin size={14} /> LinkedIn
+                  </a>
                 </div>
               </div>
-            </div>
 
-            {/* Bio Copy */}
-            <div className="mt-14">
-              <p className="text-xs font-medium uppercase tracking-widest text-[#7c828e]">About</p>
-              <h2 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
-                {profile.aboutHeading}
-              </h2>
-              <div className="mt-6 space-y-4 text-sm leading-relaxed text-[#9aa1ad] sm:text-base">
-                {profile.aboutParagraphs.map((para) => (
-                  <p key={para}>{para}</p>
-                ))}
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <button
-                  onClick={() => setContactOpen(true)}
-                  className="rounded-full border border-[#252a35] bg-[#191d26] px-5 py-2.5 text-xs font-semibold text-white transition hover:border-[#2b6ff0] hover:bg-[#1c2230]"
-                >
-                  Book a 20-minute chat
-                </button>
-                <a
-                  href={profile.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#252a35] px-4 py-2.5 text-xs font-medium text-[#d2d6de] transition hover:border-white/30 hover:text-white"
-                >
-                  <Github size={14} /> GitHub
-                </a>
-                <a
-                  href={profile.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#252a35] px-4 py-2.5 text-xs font-medium text-[#d2d6de] transition hover:border-white/30 hover:text-white"
-                >
-                  <Linkedin size={14} /> LinkedIn
-                </a>
-              </div>
-            </div>
-
-            {/* Where I've worked */}
-            <div className="mt-16 border-t border-[#252a35] pt-12">
-              <h3 className="text-xs font-semibold uppercase tracking-widest text-[#7c828e]">
-                Where I’ve worked
-              </h3>
-              <div className="mt-6 space-y-8">
-                {experiences.map((exp) => (
-                  <div key={exp.company} className="grid gap-3 sm:grid-cols-[170px_1fr]">
-                    <div className="text-xs text-[#7c828e]">
-                      <p className="font-medium text-[#9aa1ad]">{exp.period}</p>
-                      <p className="mt-0.5">{exp.location}</p>
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-semibold text-white">
-                        {exp.role} · <span className="text-[#86b0fa]">{exp.company}</span>
-                      </h4>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#9aa1ad]">{exp.summary}</p>
-                      <ul className="mt-2.5 space-y-1.5">
-                        {exp.highlights.map((h) => (
-                          <li key={h} className="flex items-start gap-2 text-xs text-[#d2d6de]">
-                            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#2b6ff0]" />
-                            {h}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Education */}
-            <div className="mt-12 border-t border-[#252a35] pt-10">
-              <h3 className="text-xs font-semibold uppercase tracking-widest text-[#7c828e]">
-                Education & Training
-              </h3>
-              <div className="mt-5 space-y-4">
-                {education.map((edu) => (
-                  <div key={edu.degree} className="grid gap-1 sm:grid-cols-[170px_1fr]">
-                    <span className="text-xs text-[#7c828e]">{edu.period}</span>
-                    <div>
-                      <p className="text-sm font-medium text-white">{edu.degree}</p>
-                      <p className="text-xs text-[#9aa1ad]">{edu.institution}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Tools & Capabilities */}
-            <div className="mt-12 border-t border-[#252a35] pt-10 space-y-5">
-              {skillGroups.map((group) => (
-                <div key={group.label}>
-                  <p className="mb-2.5 text-xs font-medium text-[#7c828e]">{group.label}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {group.items.map((skill) => (
-                      <span
-                        key={skill}
-                        className="rounded-full border border-[#252a35] bg-[#12151c] px-3 py-1 text-xs text-[#d2d6de]"
-                      >
-                        {skill}
-                      </span>
+              {/* Right: Experience & Education Bento Cards */}
+              <div className="space-y-6">
+                <div className="rounded-3xl border border-[#E4E4DF] bg-white p-6 shadow-card sm:p-8">
+                  <h3 className="type-h3 text-[#292929]">Where I’ve worked</h3>
+                  <div className="mt-6 space-y-6 divide-y divide-[#E4E4DF]">
+                    {experiences.map((exp, idx) => (
+                      <div key={exp.company} className={idx > 0 ? "pt-6" : ""}>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-display text-lg font-bold text-[#292929]">
+                            {exp.role} · <span className="rounded bg-[#FFF6C4] px-2 py-0.5">{exp.company}</span>
+                          </span>
+                          <span className="rounded-full border border-[#E4E4DF] bg-[#F5F5F2] px-3 py-0.5 font-mono text-[11px] font-medium text-[#292929]">
+                            {exp.period}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs font-medium text-[#858585]">{exp.location}</p>
+                        <p className="mt-2.5 text-sm leading-relaxed text-[#292929]">{exp.summary}</p>
+                        <ul className="mt-3 space-y-1.5">
+                          {exp.highlights.map((h) => (
+                            <li key={h} className="flex items-start gap-2.5 text-xs leading-relaxed text-[#858585]">
+                              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#FDD835]" />
+                              {h}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     ))}
                   </div>
                 </div>
-              ))}
+
+                <div className="rounded-3xl border border-[#E4E4DF] bg-white p-6 shadow-card sm:p-8">
+                  <h3 className="type-h3 text-[#292929]">Education &amp; Training</h3>
+                  <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                    {education.map((edu) => (
+                      <div
+                        key={edu.degree}
+                        className="rounded-2xl border border-[#E4E4DF] bg-[#FAF9F5] p-4"
+                      >
+                        <span className="font-mono text-[11px] font-semibold text-[#858585]">
+                          {edu.period}
+                        </span>
+                        <p className="mt-1.5 font-display text-sm font-bold leading-snug text-[#292929]">
+                          {edu.degree}
+                        </p>
+                        <p className="mt-1 text-xs text-[#858585]">{edu.institution}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Explorations / Made for fun */}
-        <section id="explorations" className="border-t border-[#252a35] py-24">
-          <div className="mx-auto max-w-5xl px-5 sm:px-8">
-            <div className="text-center">
-              <p className="text-xs font-medium uppercase tracking-widest text-[#7c828e]">Explorations</p>
-              <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Made for fun.
-              </h2>
-              <p className="mx-auto mt-3 max-w-md text-sm text-[#9aa1ad]">
+        {/* SKILLS & CAPABILITIES SECTION */}
+        <section id="skills" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#FDD835] px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-[#292929]">
+              Tools &amp; Capabilities
+            </span>
+            <h2 className="type-h2 mt-3 text-[#292929]">
+              Bridging design craft, front-end code &amp; UX forensics.
+            </h2>
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {skillGroups.map((group, idx) => (
+              <div
+                key={group.label}
+                className="flex flex-col justify-between rounded-3xl border border-[#E4E4DF] bg-white p-6 shadow-card transition hover:-translate-y-0.5 hover:shadow-card-hover sm:p-7"
+              >
+                <div>
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#FDD835] font-display text-sm font-bold text-[#292929]">
+                    0{idx + 1}
+                  </span>
+                  <h3 className="type-h3 mt-4 text-[#292929]">{group.label}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#858585]">
+                    {group.description}
+                  </p>
+                </div>
+
+                <div className="mt-6 flex flex-wrap gap-2 border-t border-[#E4E4DF] pt-5">
+                  {group.items.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-full border border-[#E4E4DF] bg-[#F5F5F2] px-3 py-1 text-xs font-semibold text-[#292929] transition hover:border-[#FDD835] hover:bg-[#FFF6C4]"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* EXPLORATIONS ("MADE FOR FUN") */}
+        <section id="explorations" className="scroll-mt-20 border-t border-[#E4E4DF] bg-white/40 py-20 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#FDD835] px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-[#292929]">
+                  Explorations
+                </span>
+                <h2 className="type-h2 mt-3 text-[#292929]">Made for fun.</h2>
+              </div>
+              <p className="type-body max-w-md text-[#858585]">
                 UI token systems, WCAG studies, heuristic scorecards, and interaction experiments between sprints.
               </p>
             </div>
 
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {explorations.map((item) => (
                 <div
                   key={item.id}
-                  className="group overflow-hidden rounded-2xl border border-[#252a35] bg-[#12151c] transition hover:border-[#2b6ff0]/50"
+                  className="group overflow-hidden rounded-3xl border border-[#E4E4DF] bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-card-hover"
                 >
                   <div className="h-52 overflow-hidden">
                     <div className="h-full w-full transition duration-500 group-hover:scale-105">
                       <ExplorationVisual visual={item.visual} />
                     </div>
                   </div>
-                  <div className="flex items-center justify-between border-t border-[#252a35] px-4 py-3 text-xs">
-                    <span className="font-medium text-white">{item.title}</span>
-                    <span className="text-[#7c828e]">{item.category} · {item.year}</span>
+                  <div className="flex items-center justify-between border-t border-[#E4E4DF] px-5 py-3.5 text-xs">
+                    <span className="font-display text-sm font-bold text-[#292929]">{item.title}</span>
+                    <span className="rounded-full bg-[#F5F5F2] px-2.5 py-0.5 font-medium text-[#858585]">
+                      {item.category} · {item.year}
+                    </span>
                   </div>
                 </div>
               ))}
             </div>
           </div>
         </section>
+
+        {/* CONTACT SECTION */}
+        <section id="contact" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+          <div className="relative overflow-hidden rounded-[32px] border border-[#E4E4DF] bg-white p-8 shadow-card sm:p-12 lg:p-14">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#FDD835]/35 blur-3xl"
+            />
+
+            <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#FDD835] px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-[#292929]">
+                  Let’s Collaborate
+                </span>
+                <h2 className="type-h2 mt-3 text-[#292929]">
+                  Need a sharp UX Engineer or a conversion-focused UX Audit?
+                </h2>
+                <p className="type-body mt-3 max-w-xl text-[#858585]">
+                  Available immediately for full-time remote roles, product sprints, and forensic usability audits with a 3-day notice period.
+                </p>
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <button
+                    onClick={() => setContactOpen(true)}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#FDD835] px-6 py-3.5 font-display text-sm font-bold text-[#292929] shadow-glow transition hover:bg-[#F4CA16]"
+                  >
+                    Start a Conversation <ArrowUpRight size={16} />
+                  </button>
+                  <button
+                    onClick={copyEmail}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#E4E4DF] bg-[#FAF9F5] px-5 py-3.5 text-xs font-semibold text-[#292929] transition hover:border-[#292929]"
+                  >
+                    {copiedEmail ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                    {copiedEmail ? "Email Copied!" : profile.email}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid gap-3">
+                <a
+                  href={primaryFlagship.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded-2xl border border-[#E4E4DF] bg-[#FAF9F5] p-4 transition hover:border-[#FDD835] hover:bg-white"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDD835] text-[#292929]">
+                      <Globe size={18} />
+                    </span>
+                    <div>
+                      <p className="font-display text-sm font-bold text-[#292929]">Primary Project</p>
+                      <p className="text-xs text-[#858585]">terka-nongpropertieshub.com</p>
+                    </div>
+                  </div>
+                  <ArrowUpRight size={16} className="text-[#858585]" />
+                </a>
+
+                <a
+                  href={profile.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded-2xl border border-[#E4E4DF] bg-[#FAF9F5] p-4 transition hover:border-[#FDD835] hover:bg-white"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#292929] text-white">
+                      <Github size={18} />
+                    </span>
+                    <div>
+                      <p className="font-display text-sm font-bold text-[#292929]">GitHub</p>
+                      <p className="text-xs text-[#858585]">github.com/hamsonosaro</p>
+                    </div>
+                  </div>
+                  <ArrowUpRight size={16} className="text-[#858585]" />
+                </a>
+
+                <a
+                  href={profile.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded-2xl border border-[#E4E4DF] bg-[#FAF9F5] p-4 transition hover:border-[#FDD835] hover:bg-white"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#292929] text-[#FDD835]">
+                      <Linkedin size={18} />
+                    </span>
+                    <div>
+                      <p className="font-display text-sm font-bold text-[#292929]">LinkedIn</p>
+                      <p className="text-xs text-[#858585]">linkedin.com/in/hamson-phillips</p>
+                    </div>
+                  </div>
+                  <ArrowUpRight size={16} className="text-[#858585]" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-[#252a35] bg-[#0b0d12] pt-16 overflow-hidden">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-14 sm:px-8 md:grid-cols-4">
-          <div className="md:col-span-1">
-            <div className="flex items-center gap-2">
-              <span className="h-4 w-4 rounded-full bg-[#2b6ff0]" />
-              <span className="text-sm font-semibold text-white">{profile.name}</span>
+      {/* FOOTER */}
+      <footer className="overflow-hidden border-t border-[#E4E4DF] bg-white pt-14">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-12 sm:px-6 md:grid-cols-4 lg:px-8">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FDD835] font-display text-xs font-bold text-[#292929]">
+                H
+              </span>
+              <span className="font-display text-sm font-bold text-[#292929]">{profile.name}</span>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-[#9aa1ad]">
-              UX Engineer & UX Auditor crafting accessible front-end systems and high-converting digital products.
+            <p className="mt-3 text-xs leading-relaxed text-[#858585]">
+              UX Engineer &amp; UX Auditor crafting accessible front-end systems and high-converting digital products.
             </p>
-            <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#4ade80]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" />
+            <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#292929]">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
               {profile.availability}
             </p>
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <p className="font-semibold text-white">Pages</p>
-            <a href="#work" className="block text-[#9aa1ad] hover:text-white">Work</a>
-            <a href="#about" className="block text-[#9aa1ad] hover:text-white">About</a>
-            <a href="#explorations" className="block text-[#9aa1ad] hover:text-white">Explorations</a>
-            <button onClick={() => setContactOpen(true)} className="block text-[#9aa1ad] hover:text-white">
-              Contact
-            </button>
+            <p className="font-display font-bold text-[#292929]">Sections</p>
+            <a href="#home" className="block text-[#858585] hover:text-[#292929]">Home</a>
+            <a href="#projects" className="block text-[#858585] hover:text-[#292929]">Projects</a>
+            <a href="#about" className="block text-[#858585] hover:text-[#292929]">About</a>
+            <a href="#skills" className="block text-[#858585] hover:text-[#292929]">Skills</a>
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <p className="font-semibold text-white">Elsewhere</p>
-            <a href={profile.github} target="_blank" rel="noopener noreferrer" className="block text-[#9aa1ad] hover:text-white">
+            <p className="font-display font-bold text-[#292929]">Primary Links</p>
+            <a
+              href={primaryFlagship.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block text-[#858585] hover:text-[#292929]"
+            >
+              Terka-Nong Properties Hub
+            </a>
+            <a
+              href={primaryFlagship.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block text-[#858585] hover:text-[#292929]"
+            >
+              Terka-Nong GitHub Repo
+            </a>
+            <a href={profile.github} target="_blank" rel="noopener noreferrer" className="block text-[#858585] hover:text-[#292929]">
               GitHub (hamsonosaro)
             </a>
-            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="block text-[#9aa1ad] hover:text-white">
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="block text-[#858585] hover:text-[#292929]">
               LinkedIn
-            </a>
-            <a href={profile.website} target="_blank" rel="noopener noreferrer" className="block text-[#9aa1ad] hover:text-white">
-              hamson.tech
             </a>
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <p className="font-semibold text-white">Say hello</p>
-            <a href={`mailto:${profile.email}`} className="block text-[#86b0fa] hover:underline">
+            <p className="font-display font-bold text-[#292929]">Say hello</p>
+            <a href={`mailto:${profile.email}`} className="block font-semibold text-[#292929] underline decoration-[#FDD835] decoration-2 underline-offset-4">
               {profile.email}
             </a>
-            <p className="text-[#9aa1ad]">Notice period: 3 days</p>
+            <p className="text-[#858585]">Domain: {profile.domain}</p>
+            <p className="text-[#858585]">Notice period: 3 days</p>
           </div>
         </div>
 
         {/* Signature Oversized Footer Watermark */}
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p
             aria-hidden="true"
-            className="select-none text-center text-[clamp(3.2rem,12vw,9.5rem)] font-black leading-none tracking-[-0.045em] text-white/[0.04]"
+            className="select-none text-center font-display text-[clamp(3rem,11.5vw,9rem)] font-bold leading-none tracking-[-0.04em] text-[#292929]/[0.05]"
           >
             {profile.name}
           </p>
-          <div className="flex flex-col items-center justify-between gap-2 border-t border-[#252a35]/60 py-5 text-[11px] text-[#7c828e] sm:flex-row">
-            <span>© {new Date().getFullYear()} Hamson Phillips. Engineered for clarity.</span>
+          <div className="flex flex-col items-center justify-between gap-2 border-t border-[#E4E4DF] py-5 text-[11px] text-[#858585] sm:flex-row">
+            <span>© {new Date().getFullYear()} {profile.name} · {profile.domain}. Engineered for clarity.</span>
             <span>UX Engineering · UX Auditing · Design Systems</span>
           </div>
         </div>
       </footer>
+
+      {/* Project Website / GitHub Prompt Modal */}
+      <ProjectPromptModal
+        project={promptProject}
+        onClose={() => setPromptProject(null)}
+        onOpenCaseStudy={(study) => setActiveStudy(study)}
+      />
 
       {/* Case Study Detail Modal */}
       <CaseStudyModal study={activeStudy} onClose={() => setActiveStudy(null)} />
@@ -443,45 +1101,51 @@ export default function App() {
       {/* Contact / Recruiter Modal */}
       {contactOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#292929]/60 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
+          aria-labelledby="contact-dialog-title"
           onClick={() => setContactOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-[#252a35] bg-[#12151c] p-6 shadow-2xl"
+            className="w-full max-w-md rounded-3xl border border-[#E4E4DF] bg-white p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between">
               <div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4ade80]">
-                  <Sparkles size={13} /> Available · 3-day notice
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDD835] px-3 py-0.5 text-xs font-bold text-[#292929]">
+                  <Sparkles size={12} /> Available · 3-day notice
                 </span>
-                <h3 className="mt-1 text-xl font-bold text-white">Work with Hamson</h3>
+                <h3 id="contact-dialog-title" className="type-h3 mt-2 text-[#292929]">
+                  Work with Hamson
+                </h3>
               </div>
               <button
                 onClick={() => setContactOpen(false)}
                 aria-label="Close contact dialog"
-                className="rounded-lg border border-[#252a35] p-1 text-[#9aa1ad] hover:text-white"
+                className="rounded-xl border border-[#E4E4DF] p-1.5 text-[#858585] hover:border-[#292929] hover:text-[#292929]"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <p className="mt-2 text-xs leading-relaxed text-[#9aa1ad]">
+            <p className="mt-2 text-sm leading-relaxed text-[#858585]">
               Hiring for a UX Engineer role or looking for a sharp UX audit on your product funnel? Reach out directly.
             </p>
 
             <div className="mt-5 space-y-2.5">
-              <div className="flex items-center justify-between rounded-xl border border-[#252a35] bg-[#191d26] px-4 py-3">
-                <a href={`mailto:${profile.email}`} className="flex items-center gap-2 text-xs font-medium text-white hover:text-[#86b0fa]">
-                  <Mail size={14} className="text-[#2b6ff0]" /> {profile.email}
+              <div className="flex items-center justify-between rounded-2xl border border-[#E4E4DF] bg-[#FAF9F5] px-4 py-3">
+                <a
+                  href={`mailto:${profile.email}`}
+                  className="flex items-center gap-2 text-xs font-semibold text-[#292929] hover:underline"
+                >
+                  <Mail size={14} className="text-[#292929]" /> {profile.email}
                 </a>
                 <button
                   onClick={copyEmail}
-                  className="inline-flex items-center gap-1 text-[11px] text-[#9aa1ad] hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#292929] shadow-sm hover:bg-[#FDD835]"
                 >
-                  {copiedEmail ? <Check size={13} className="text-[#4ade80]" /> : <Copy size={13} />}
+                  {copiedEmail ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
                   {copiedEmail ? "Copied" : "Copy"}
                 </button>
               </div>
@@ -490,24 +1154,24 @@ export default function App() {
                 href={profile.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-xl border border-[#252a35] bg-[#191d26] px-4 py-3 text-xs font-medium text-white transition hover:border-[#2b6ff0]/60"
+                className="flex items-center justify-between rounded-2xl border border-[#E4E4DF] bg-[#FAF9F5] px-4 py-3 text-xs font-semibold text-[#292929] transition hover:border-[#FDD835] hover:bg-white"
               >
                 <span className="flex items-center gap-2">
-                  <Github size={14} className="text-[#86b0fa]" /> github.com/hamsonosaro
+                  <Github size={14} /> github.com/hamsonosaro
                 </span>
-                <ArrowUpRight size={14} className="text-[#9aa1ad]" />
+                <ArrowUpRight size={14} className="text-[#858585]" />
               </a>
 
               <a
                 href={profile.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-xl border border-[#252a35] bg-[#191d26] px-4 py-3 text-xs font-medium text-white transition hover:border-[#2b6ff0]/60"
+                className="flex items-center justify-between rounded-2xl border border-[#E4E4DF] bg-[#FAF9F5] px-4 py-3 text-xs font-semibold text-[#292929] transition hover:border-[#FDD835] hover:bg-white"
               >
                 <span className="flex items-center gap-2">
-                  <Linkedin size={14} className="text-[#86b0fa]" /> linkedin.com/in/hamson-phillips
+                  <Linkedin size={14} /> linkedin.com/in/hamson-phillips
                 </span>
-                <ArrowUpRight size={14} className="text-[#9aa1ad]" />
+                <ArrowUpRight size={14} className="text-[#858585]" />
               </a>
             </div>
           </div>
