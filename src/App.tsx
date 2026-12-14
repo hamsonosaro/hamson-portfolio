@@ -65,25 +65,25 @@ const blobPresets: Record<
   Array<{ className: string; color: string }>
 > = {
   hero: [
-    { className: "-left-24 bottom-24 h-72 w-72 opacity-25 blur-[95px]", color: "#FF8A65" },
-    { className: "right-[12%] top-12 h-80 w-80 opacity-30 blur-[110px]", color: "#FDD835" },
+    { className: "-left-24 bottom-24 h-72 w-72 opacity-35 blur-[105px]", color: "#FF8A65" },
+    { className: "right-[12%] top-12 h-80 w-80 opacity-40 blur-[120px]", color: "#FDD835" },
   ],
   projects: [
-    { className: "-left-20 top-16 h-72 w-72 opacity-25 blur-[100px]", color: "#FF8A65" },
-    { className: "-right-16 top-[42%] h-80 w-80 opacity-30 blur-[110px]", color: "#FDD835" },
-    { className: "left-[24%] -bottom-12 h-64 w-64 opacity-20 blur-[95px]", color: "#FF8A65" },
+    { className: "-left-20 top-16 h-72 w-72 opacity-35 blur-[110px]", color: "#FF8A65" },
+    { className: "-right-16 top-[42%] h-80 w-80 opacity-40 blur-[120px]", color: "#FDD835" },
+    { className: "left-[24%] -bottom-12 h-64 w-64 opacity-30 blur-[105px]", color: "#FF8A65" },
   ],
   about: [
-    { className: "right-[6%] top-14 h-72 w-72 opacity-30 blur-[105px]", color: "#FDD835" },
-    { className: "-left-16 bottom-12 h-72 w-72 opacity-25 blur-[100px]", color: "#FF8A65" },
+    { className: "right-[6%] top-14 h-72 w-72 opacity-40 blur-[116px]", color: "#FDD835" },
+    { className: "-left-16 bottom-12 h-72 w-72 opacity-35 blur-[110px]", color: "#FF8A65" },
   ],
   skills: [
-    { className: "left-[36%] -top-12 h-64 w-64 opacity-25 blur-[95px]", color: "#FF8A65" },
-    { className: "-right-16 bottom-8 h-72 w-72 opacity-30 blur-[105px]", color: "#FDD835" },
+    { className: "left-[36%] -top-12 h-64 w-64 opacity-35 blur-[105px]", color: "#FF8A65" },
+    { className: "-right-16 bottom-8 h-72 w-72 opacity-40 blur-[116px]", color: "#FDD835" },
   ],
   explorations: [
-    { className: "-left-16 top-16 h-72 w-72 opacity-30 blur-[105px]", color: "#FDD835" },
-    { className: "right-[8%] bottom-10 h-72 w-72 opacity-25 blur-[100px]", color: "#FF8A65" },
+    { className: "-left-16 top-16 h-72 w-72 opacity-40 blur-[116px]", color: "#FDD835" },
+    { className: "right-[8%] bottom-10 h-72 w-72 opacity-35 blur-[110px]", color: "#FF8A65" },
   ],
 };
 
@@ -436,7 +436,11 @@ export default function App() {
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-6 -top-6 h-44 w-44 rounded-full bg-[#FDD835]/40 blur-3xl"
+                    className="pointer-events-none absolute -right-6 -top-6 h-48 w-48 rounded-full bg-[#FDD835]/50 blur-[70px]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-6 -left-6 h-48 w-48 rounded-full bg-[#FF8A65]/40 blur-[70px]"
                   />
 
                   {/* Portrait Container */}
@@ -445,6 +449,20 @@ export default function App() {
                       src="/avatar.jpg"
                       alt="Hamson Phillips — UX Engineer and UX Auditor"
                       className="h-full w-full object-cover object-top"
+                    />
+                    {/* Visible two-tone blurry color glow over hero portrait */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#FF8A65]/30 via-transparent to-[#FDD835]/35 mix-blend-soft-light"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="animate-blob-drift pointer-events-none absolute -right-10 -top-10 h-52 w-52 rounded-full bg-[#FDD835]/45 blur-[52px]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="animate-blob-drift pointer-events-none absolute -bottom-12 -left-10 h-56 w-56 rounded-full bg-[#FF8A65]/40 blur-[56px]"
+                      style={{ animationDelay: "-5s" }}
                     />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#292929]/55 to-transparent" />
                     <div className="absolute left-4 top-4">
@@ -976,11 +994,11 @@ export default function App() {
           <div className="relative overflow-hidden rounded-[32px] border border-[#E4E4DF] bg-white p-8 shadow-card sm:p-12 lg:p-14">
             <div
               aria-hidden="true"
-              className="animate-blob-drift pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#FDD835]/35 blur-3xl"
+              className="animate-blob-drift pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#FDD835]/45 blur-[72px]"
             />
             <div
               aria-hidden="true"
-              className="animate-blob-drift pointer-events-none absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-[#FF8A65]/25 blur-3xl"
+              className="animate-blob-drift pointer-events-none absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-[#FF8A65]/35 blur-[72px]"
               style={{ animationDelay: "-6s" }}
             />
 

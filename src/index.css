@@ -115,8 +115,8 @@
 /* Warm 2026 editorial grid & sunlit yellow + warm coral radial aura */
 .hero-warm-aura {
   background-image:
-    radial-gradient(ellipse 55% 60% at 74% 42%, rgba(253, 216, 53, 0.28), transparent 72%),
-    radial-gradient(ellipse 42% 45% at 14% 24%, rgba(255, 138, 101, 0.18), transparent 70%),
+    radial-gradient(ellipse 55% 60% at 74% 42%, rgba(253, 216, 53, 0.38), transparent 72%),
+    radial-gradient(ellipse 42% 45% at 14% 24%, rgba(255, 138, 101, 0.28), transparent 70%),
     radial-gradient(rgba(41, 41, 41, 0.06) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 28px 28px;
 }
