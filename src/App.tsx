@@ -58,6 +58,52 @@ function StatIcon({ icon }: { icon: (typeof heroStats)[number]["icon"] }) {
   }
 }
 
+type BlobVariant = "hero" | "projects" | "about" | "skills" | "explorations";
+
+const blobPresets: Record<
+  BlobVariant,
+  Array<{ className: string; color: string }>
+> = {
+  hero: [
+    { className: "-left-24 bottom-24 h-72 w-72 opacity-25 blur-[95px]", color: "#FF8A65" },
+    { className: "right-[12%] top-12 h-80 w-80 opacity-30 blur-[110px]", color: "#FDD835" },
+  ],
+  projects: [
+    { className: "-left-20 top-16 h-72 w-72 opacity-25 blur-[100px]", color: "#FF8A65" },
+    { className: "-right-16 top-[42%] h-80 w-80 opacity-30 blur-[110px]", color: "#FDD835" },
+    { className: "left-[24%] -bottom-12 h-64 w-64 opacity-20 blur-[95px]", color: "#FF8A65" },
+  ],
+  about: [
+    { className: "right-[6%] top-14 h-72 w-72 opacity-30 blur-[105px]", color: "#FDD835" },
+    { className: "-left-16 bottom-12 h-72 w-72 opacity-25 blur-[100px]", color: "#FF8A65" },
+  ],
+  skills: [
+    { className: "left-[36%] -top-12 h-64 w-64 opacity-25 blur-[95px]", color: "#FF8A65" },
+    { className: "-right-16 bottom-8 h-72 w-72 opacity-30 blur-[105px]", color: "#FDD835" },
+  ],
+  explorations: [
+    { className: "-left-16 top-16 h-72 w-72 opacity-30 blur-[105px]", color: "#FDD835" },
+    { className: "right-[8%] bottom-10 h-72 w-72 opacity-25 blur-[100px]", color: "#FF8A65" },
+  ],
+};
+
+function AmbientBlobs({ variant }: { variant: BlobVariant }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
+      {blobPresets[variant].map((blob, idx) => (
+        <div
+          key={`${variant}-${idx}`}
+          className={`animate-blob-drift absolute rounded-full ${blob.className}`}
+          style={{
+            backgroundColor: blob.color,
+            animationDelay: `${idx * -4.5}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function App() {
   const [filter, setFilter] = useState<FilterOption>("All");
   const [showAllWork, setShowAllWork] = useState(false);
@@ -306,7 +352,8 @@ export default function App() {
       <main>
         {/* HERO SECTION (Reference Patterned Split Editorial Layout) */}
         <section id="home" className="hero-warm-aura relative scroll-mt-20 overflow-hidden pt-10 pb-12 sm:pt-14 lg:pt-16 lg:pb-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <AmbientBlobs variant="hero" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-8">
               {/* Left Column: Intro, H1, CTAs, 4-Column Stats Box */}
               <div className="relative z-10">
@@ -408,19 +455,21 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Floating Role Card (Top Right - matching reference pattern) */}
-                  <div className="animate-float-slow mt-4 rounded-2xl border border-[#E4E4DF] bg-white p-3.5 shadow-card sm:absolute sm:-right-6 sm:top-6 sm:mt-0 sm:max-w-[235px]">
-                    <div className="flex items-start gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FDD835] text-[#292929]">
-                        <Sparkles size={17} />
-                      </span>
-                      <div>
-                        <p className="font-display text-xs font-bold uppercase tracking-wider text-[#292929]">
-                          UX Engineer &amp; Auditor
-                        </p>
-                        <p className="mt-0.5 text-[11px] leading-snug text-[#858585]">
-                          Turning user friction into clean, high-converting digital products.
-                        </p>
+                  {/* Floating Role Card (Centered in middle band of parent, clear of portrait face) */}
+                  <div className="mt-4 flex justify-center sm:pointer-events-none sm:absolute sm:inset-x-0 sm:top-[56%] sm:z-20 sm:mt-0 sm:px-4">
+                    <div className="animate-float-slow pointer-events-auto w-full max-w-[280px] rounded-2xl border border-[#E4E4DF] bg-white/95 p-3.5 shadow-card backdrop-blur-md">
+                      <div className="flex items-start gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FDD835] text-[#292929]">
+                          <Sparkles size={17} />
+                        </span>
+                        <div>
+                          <p className="font-display text-xs font-bold uppercase tracking-wider text-[#292929]">
+                            UX Engineer &amp; Auditor
+                          </p>
+                          <p className="mt-0.5 text-[11px] leading-snug text-[#858585]">
+                            Turning user friction into clean, high-converting digital products.
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -534,7 +583,9 @@ export default function App() {
         </section>
 
         {/* PROJECTS SECTION */}
-        <section id="projects" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+        <section id="projects" className="relative scroll-mt-20 overflow-hidden">
+          <AmbientBlobs variant="projects" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full bg-[#FDD835] px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-[#292929]">
@@ -734,11 +785,13 @@ export default function App() {
               </button>
             </div>
           )}
+          </div>
         </section>
 
         {/* ABOUT & EXPERIENCE SECTION */}
-        <section id="about" className="scroll-mt-20 border-t border-[#E4E4DF] bg-white/50 py-20 lg:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <section id="about" className="relative scroll-mt-20 overflow-hidden border-t border-[#E4E4DF] bg-white/50 py-20 lg:py-24">
+          <AmbientBlobs variant="about" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
               {/* Left: Editorial Bio */}
               <div>
@@ -835,7 +888,9 @@ export default function App() {
         </section>
 
         {/* SKILLS & CAPABILITIES SECTION */}
-        <section id="skills" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+        <section id="skills" className="relative scroll-mt-20 overflow-hidden">
+          <AmbientBlobs variant="skills" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full bg-[#FDD835] px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-[#292929]">
               Tools &amp; Capabilities
@@ -874,11 +929,13 @@ export default function App() {
               </div>
             ))}
           </div>
+          </div>
         </section>
 
         {/* EXPLORATIONS ("MADE FOR FUN") */}
-        <section id="explorations" className="scroll-mt-20 border-t border-[#E4E4DF] bg-white/40 py-20 lg:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <section id="explorations" className="relative scroll-mt-20 overflow-hidden border-t border-[#E4E4DF] bg-white/40 py-20 lg:py-24">
+          <AmbientBlobs variant="explorations" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full bg-[#FDD835] px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-[#292929]">
@@ -919,7 +976,12 @@ export default function App() {
           <div className="relative overflow-hidden rounded-[32px] border border-[#E4E4DF] bg-white p-8 shadow-card sm:p-12 lg:p-14">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#FDD835]/35 blur-3xl"
+              className="animate-blob-drift pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#FDD835]/35 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="animate-blob-drift pointer-events-none absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-[#FF8A65]/25 blur-3xl"
+              style={{ animationDelay: "-6s" }}
             />
 
             <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">

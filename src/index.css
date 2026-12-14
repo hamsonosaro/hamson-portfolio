@@ -112,13 +112,27 @@
   }
 }
 
-/* Warm 2026 editorial grid & sunlit yellow radial aura */
+/* Warm 2026 editorial grid & sunlit yellow + warm coral radial aura */
 .hero-warm-aura {
   background-image:
     radial-gradient(ellipse 55% 60% at 74% 42%, rgba(253, 216, 53, 0.28), transparent 72%),
-    radial-gradient(ellipse 40% 40% at 15% 20%, rgba(253, 216, 53, 0.12), transparent 70%),
+    radial-gradient(ellipse 42% 45% at 14% 24%, rgba(255, 138, 101, 0.18), transparent 70%),
     radial-gradient(rgba(41, 41, 41, 0.06) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 28px 28px;
+}
+
+@keyframes blobDrift {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate3d(12px, -10px, 0px) scale(1.05);
+  }
+}
+
+.animate-blob-drift {
+  animation: blobDrift 14s ease-in-out infinite;
 }
 
 @keyframes floatSlow {
@@ -169,7 +183,8 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
   .animate-spin-slow,
-  .animate-marquee {
+  .animate-marquee,
+  .animate-blob-drift {
     animation: none;
   }
 }
