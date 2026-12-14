@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -447,7 +447,7 @@ export default function App() {
                   <div className="relative aspect-[4/4.6] overflow-hidden rounded-[32px] border-4 border-white bg-[#EAE8E1] shadow-2xl">
                     <img
                       src="/avatar.jpg"
-                      alt="Hamson Phillips — UX Engineer and UX Auditor"
+                      alt="Hamson Phillips â€” UX Engineer and UX Auditor"
                       className="h-full w-full object-cover object-top"
                     />
                     {/* Visible two-tone blurry color glow on top of hero image */}
@@ -472,7 +472,7 @@ export default function App() {
                     <div className="absolute left-4 top-4 z-20">
                       <span className="inline-flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-[#292929] shadow-sm backdrop-blur">
                         <span className="h-2 w-2 rounded-full bg-[#FDD835]" />
-                        Abuja · Queensland Remote
+                        Abuja Â· Queensland Remote
                       </span>
                     </div>
                   </div>
@@ -550,14 +550,14 @@ export default function App() {
                 Scroll to Explore
               </a>
               <span className="font-mono uppercase tracking-[0.2em] text-[#858585]">
-                Design · Audit · Engineer
+                Design Â· Audit Â· Engineer
               </span>
             </div>
           </div>
 
           {/* Horizontal Showcase Marquee Strip */}
-          <div className="mt-8 overflow-hidden py-2">
-            <div className="animate-marquee flex w-max gap-4 px-4">
+          <div className="mt-8 overflow-hidden py-3">
+            <div className="animate-marquee flex w-max gap-5 px-4">
               {heroStrip.map((study, idx) => {
                 const isDuplicate = idx >= caseStudies.length;
                 return (
@@ -567,15 +567,24 @@ export default function App() {
                     tabIndex={isDuplicate ? -1 : 0}
                     aria-hidden={isDuplicate || undefined}
                     onClick={() => handleProjectCardClick(study)}
-                    className="group relative h-36 w-64 shrink-0 overflow-hidden rounded-2xl border border-[#E4E4DF] bg-white text-left shadow-sm transition hover:border-[#FDD835] sm:h-44 sm:w-80"
+                    className="group relative h-44 w-72 shrink-0 overflow-hidden rounded-2xl border text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:h-56 sm:w-[24rem]"
+                    style={{ borderColor: study.theme.primary + "40", background: study.theme.background }}
                   >
-                    <ProjectMockup type={study.mockupType} compact />
-                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#292929]/90 via-[#292929]/65 to-transparent px-3.5 pb-2.5 pt-6">
-                      <span className="truncate font-display text-xs font-semibold text-white">
-                        {study.title}
-                      </span>
-                      <span className="ml-2 shrink-0 rounded-full bg-[#FDD835] px-2 py-0.5 text-[10px] font-bold text-[#292929]">
-                        {study.isPrimary ? "Primary" : study.discipline}
+                    <ProjectMockup study={study} compact />
+                    <div
+                      className="absolute inset-x-0 bottom-0 flex items-end justify-between px-4 pb-3 pt-12"
+                      style={{ background: `linear-gradient(to top, ${study.theme.primary}EE 0%, ${study.theme.primary}99 42%, transparent 100%)` }}
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-[14px] font-semibold leading-tight sm:text-[16px]" style={{ fontFamily: study.theme.fontDisplay, color: study.theme.background }}>
+                          {study.title}
+                        </p>
+                        <p className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.16em]" style={{ fontFamily: study.theme.fontBody, color: study.theme.secondary }}>
+                          {study.discipline}
+                        </p>
+                      </div>
+                      <span className="ml-3 shrink-0 rounded-full px-2.5 py-1 text-[9px] font-bold" style={{ background: study.theme.secondary, color: study.theme.primary }}>
+                        {study.year}
                       </span>
                     </div>
                   </button>
@@ -651,13 +660,13 @@ export default function App() {
               <div className="grid lg:grid-cols-[1.08fr_0.92fr]">
                 {/* Visual Preview */}
                 <div className="relative min-h-[260px] sm:min-h-[340px] lg:min-h-[390px]">
-                  <ProjectMockup type={primaryFlagship.mockupType} />
+                  <ProjectMockup study={primaryFlagship} />
                   <div className="absolute left-4 top-4 flex flex-wrap gap-2">
                     <span className="rounded-full bg-[#FDD835] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#292929] shadow-sm">
-                      ★ Primary Project
+                      â˜… Primary Project
                     </span>
                     <span className="rounded-full bg-[#292929] px-3 py-1 text-xs font-semibold text-white">
-                      {primaryFlagship.year} · Live
+                      {primaryFlagship.year} Â· Live
                     </span>
                   </div>
                 </div>
@@ -667,15 +676,15 @@ export default function App() {
                   <div>
                     <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#858585]">
                       <span>{primaryFlagship.client}</span>
-                      <span>·</span>
+                      <span>Â·</span>
                       <span>{primaryFlagship.role}</span>
                     </div>
 
-                    <h3 className="type-h3 mt-3 text-[#292929] transition group-hover:text-black">
+                    <h3 className="mt-3 text-3xl font-semibold leading-tight tracking-tight transition group-hover:opacity-90 sm:text-4xl" style={{ fontFamily: primaryFlagship.theme.fontDisplay, color: primaryFlagship.theme.text }}>
                       {primaryFlagship.title}
                     </h3>
 
-                    <p className="type-body mt-3 text-[#858585]">
+                    <p className="mt-3 text-sm leading-relaxed sm:text-base" style={{ fontFamily: primaryFlagship.theme.fontBody, color: primaryFlagship.theme.text, opacity: 0.72 }}>
                       {primaryFlagship.summary}
                     </p>
 
@@ -742,17 +751,18 @@ export default function App() {
               <article
                 key={study.id}
                 onClick={() => setActiveStudy(study)}
-                className="group flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-[#E4E4DF] bg-white shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover"
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-3xl border shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover"
+                style={{ borderColor: study.theme.primary + '22', background: study.theme.background }}
               >
                 <div className="relative h-60 overflow-hidden sm:h-72">
-                  <ProjectMockup type={study.mockupType} />
+                  <ProjectMockup study={study} />
                   <div className="absolute left-4 top-4 flex items-center gap-2">
                     {study.isPrimary && (
-                      <span className="rounded-full bg-[#FDD835] px-3 py-1 text-[11px] font-bold text-[#292929]">
+                      <span className="rounded-full px-3 py-1 text-[11px] font-bold" style={{ background: study.theme.secondary, color: study.theme.primary }}>
                         Primary
                       </span>
                     )}
-                    <span className="rounded-full bg-[#292929]/90 px-3 py-1 text-[11px] font-medium text-white backdrop-blur">
+                    <span className="rounded-full px-3 py-1 text-[11px] font-medium text-white backdrop-blur" style={{ background: study.theme.primary + 'E6' }}>
                       {study.discipline}
                     </span>
                   </div>
@@ -764,16 +774,16 @@ export default function App() {
                       <span>{study.client}</span>
                       <span>{study.year}</span>
                     </div>
-                    <h3 className="type-h3 mt-2 text-[#292929] transition group-hover:text-black">
+                    <h3 className="mt-2 text-[1.35rem] font-semibold leading-tight tracking-tight transition group-hover:opacity-90 sm:text-[1.6rem]" style={{ fontFamily: study.theme.fontDisplay, color: study.theme.text }}>
                       {study.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#858585]">
+                    <p className="mt-2 text-[13px] leading-relaxed sm:text-sm" style={{ fontFamily: study.theme.fontBody, color: study.theme.text, opacity: 0.72 }}>
                       {study.summary}
                     </p>
                   </div>
 
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E4DF] pt-4">
-                    <span className="rounded-full bg-[#FFF6C4] px-3 py-1 text-xs font-semibold text-[#292929]">
+                    <span className="rounded-full px-3 py-1 text-[11px] font-semibold" style={{ background: study.theme.secondary + '2E', color: study.theme.primary, fontFamily: study.theme.fontBody }}>
                       {study.headlineMetric}
                     </span>
                     <button
@@ -782,7 +792,7 @@ export default function App() {
                         e.stopPropagation();
                         setActiveStudy(study);
                       }}
-                      className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-bold text-[#292929] focus:outline-none focus:ring-2 focus:ring-[#FDD835]"
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#FDD835]" style={{ color: study.theme.primary }}
                     >
                       Inspect Case Study{" "}
                       <ArrowUpRight
@@ -858,13 +868,13 @@ export default function App() {
               {/* Right: Experience & Education Bento Cards */}
               <div className="space-y-6">
                 <div className="rounded-3xl border border-[#E4E4DF] bg-white p-6 shadow-card sm:p-8">
-                  <h3 className="type-h3 text-[#292929]">Where I’ve worked</h3>
+                  <h3 className="type-h3 text-[#292929]">Where Iâ€™ve worked</h3>
                   <div className="mt-6 space-y-6 divide-y divide-[#E4E4DF]">
                     {experiences.map((exp, idx) => (
                       <div key={exp.company} className={idx > 0 ? "pt-6" : ""}>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-display text-lg font-bold text-[#292929]">
-                            {exp.role} · <span className="rounded bg-[#FFF6C4] px-2 py-0.5">{exp.company}</span>
+                            {exp.role} Â· <span className="rounded bg-[#FFF6C4] px-2 py-0.5">{exp.company}</span>
                           </span>
                           <span className="rounded-full border border-[#E4E4DF] bg-[#F5F5F2] px-3 py-0.5 font-mono text-[11px] font-medium text-[#292929]">
                             {exp.period}
@@ -984,7 +994,7 @@ export default function App() {
                   <div className="flex items-center justify-between border-t border-[#E4E4DF] px-5 py-3.5 text-xs">
                     <span className="font-display text-sm font-bold text-[#292929]">{item.title}</span>
                     <span className="rounded-full bg-[#F5F5F2] px-2.5 py-0.5 font-medium text-[#858585]">
-                      {item.category} · {item.year}
+                      {item.category} Â· {item.year}
                     </span>
                   </div>
                 </div>
@@ -1009,7 +1019,7 @@ export default function App() {
             <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full bg-[#FDD835] px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-[#292929]">
-                  Let’s Collaborate
+                  Letâ€™s Collaborate
                 </span>
                 <h2 className="type-h2 mt-3 text-[#292929]">
                   Need a sharp UX Engineer or a conversion-focused UX Audit?
@@ -1166,8 +1176,8 @@ export default function App() {
             {profile.name}
           </p>
           <div className="flex flex-col items-center justify-between gap-2 border-t border-[#E4E4DF] py-5 text-[11px] text-[#858585] sm:flex-row">
-            <span>© {new Date().getFullYear()} {profile.name} · {profile.domain}. Engineered for clarity.</span>
-            <span>UX Engineering · UX Auditing · Design Systems</span>
+            <span>Â© {new Date().getFullYear()} {profile.name} Â· {profile.domain}. Engineered for clarity.</span>
+            <span>UX Engineering Â· UX Auditing Â· Design Systems</span>
           </div>
         </div>
       </footer>
@@ -1198,7 +1208,7 @@ export default function App() {
             <div className="flex items-start justify-between">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDD835] px-3 py-0.5 text-xs font-bold text-[#292929]">
-                  <Sparkles size={12} /> Available · 3-day notice
+                  <Sparkles size={12} /> Available Â· 3-day notice
                 </span>
                 <h3 id="contact-dialog-title" className="type-h3 mt-2 text-[#292929]">
                   Work with Hamson
@@ -1264,3 +1274,8 @@ export default function App() {
     </div>
   );
 }
+
+
+
+
+

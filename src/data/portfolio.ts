@@ -1,4 +1,24 @@
-export type Discipline = "UX Engineering" | "UX Auditing";
+﻿export type Discipline = "UX Engineering" | "UX Auditing";
+
+export type MockupType =
+  | "terka-nong"
+  | "ercas-tokens"
+  | "porters-audit"
+  | "pulseflow-ui"
+  | "finbridge-audit"
+  | "naijalend-mobile"
+  | "cartpulse-audit";
+
+export interface ProjectTheme {
+  primary: string;
+  secondary: string;
+  accent: string;
+  background: string;
+  text: string;
+  fontDisplay: string;
+  fontBody: string;
+  pattern: "terka" | "tokens" | "audit" | "saas" | "fintech" | "mobile" | "commerce";
+}
 
 export interface CaseStudy {
   id: string;
@@ -17,14 +37,8 @@ export interface CaseStudy {
   execution: string[];
   outcome: string[];
   stack: string[];
-  mockupType:
-    | "terka-nong"
-    | "ercas-tokens"
-    | "porters-audit"
-    | "pulseflow-ui"
-    | "finbridge-audit"
-    | "naijalend-mobile"
-    | "cartpulse-audit";
+  mockupType: MockupType;
+  theme: ProjectTheme;
 }
 
 export interface ExperienceItem {
@@ -110,7 +124,7 @@ export const caseStudies: CaseStudy[] = [
     isPrimary: true,
     liveUrl: "https://www.terka-nongpropertieshub.com",
     githubUrl: "https://github.com/hamsonosaro/VyceeRulezU-terka-nongs/",
-    headlineMetric: "Live Production Platform · Verified Listings & Lead Funnel",
+    headlineMetric: "Live production platform · verified listings & lead funnel",
     summary:
       "End-to-end real estate discovery and property inquiry platform engineered with high-clarity property search, mobile-first browsing, and friction-free agent contact journeys.",
     problem:
@@ -127,6 +141,17 @@ export const caseStudies: CaseStudy[] = [
     ],
     stack: ["React", "TypeScript", "Responsive UI", "UX Architecture", "Conversion UX"],
     mockupType: "terka-nong",
+    theme: {
+      // Derived from terka-nongpropertieshub.com front page: deep navy brand, clean white, warm gold accent
+      primary: "#0B2F6B",
+      secondary: "#C89B3C",
+      accent: "#E8C97A",
+      background: "#F7F8FA",
+      text: "#1A2233",
+      fontDisplay: "'Plus Jakarta Sans', sans-serif",
+      fontBody: "'Inter', sans-serif",
+      pattern: "terka",
+    },
   },
   {
     id: "ercaspay-system",
@@ -154,6 +179,17 @@ export const caseStudies: CaseStudy[] = [
     ],
     stack: ["Figma", "HTML5 / CSS3", "JavaScript", "Design Tokens", "WCAG AA"],
     mockupType: "ercas-tokens",
+    theme: {
+      // 2. Luxury • Trust • Sophistication
+      primary: "#173F35",
+      secondary: "#C6A15B",
+      accent: "#E8E1D5",
+      background: "#FAF9F6",
+      text: "#292D2A",
+      fontDisplay: "'Sora', sans-serif",
+      fontBody: "'IBM Plex Sans', sans-serif",
+      pattern: "tokens",
+    },
   },
   {
     id: "porters-reserve-audit",
@@ -181,6 +217,17 @@ export const caseStudies: CaseStudy[] = [
     ],
     stack: ["UX Auditing", "Information Architecture", "Messaging Critique", "Figma", "Prototyping"],
     mockupType: "porters-audit",
+    theme: {
+      // 3. Security • Stability • Confidence
+      primary: "#102A43",
+      secondary: "#16A085",
+      accent: "#F0B429",
+      background: "#F1F5F9",
+      text: "#243B53",
+      fontDisplay: "'Fraunces', Georgia, serif",
+      fontBody: "'DM Sans', sans-serif",
+      pattern: "audit",
+    },
   },
   {
     id: "pulseflow-workspace",
@@ -207,6 +254,17 @@ export const caseStudies: CaseStudy[] = [
     ],
     stack: ["HTML / CSS", "JavaScript", "Framer", "Accessibility", "Design Systems"],
     mockupType: "pulseflow-ui",
+    theme: {
+      // 4. Clean • Calm • Reassuring
+      primary: "#087E8B",
+      secondary: "#B8E0D2",
+      accent: "#FF5A5F",
+      background: "#F7FAFC",
+      text: "#263238",
+      fontDisplay: "'Playfair Display', Georgia, serif",
+      fontBody: "'Outfit', sans-serif",
+      pattern: "saas",
+    },
   },
   {
     id: "finbridge-heuristic-audit",
@@ -232,6 +290,16 @@ export const caseStudies: CaseStudy[] = [
     ],
     stack: ["Usability Auditing", "WCAG 2.2", "Heuristic Matrix", "User Flows", "Mural"],
     mockupType: "finbridge-audit",
+    theme: {
+      primary: "#242124",
+      secondary: "#B76E79",
+      accent: "#D9C5B2",
+      background: "#FFF9F5",
+      text: "#594A4E",
+      fontDisplay: "'Manrope', sans-serif",
+      fontBody: "'Source Sans 3', sans-serif",
+      pattern: "fintech",
+    },
   },
   {
     id: "naijalend-mobile-portal",
@@ -256,6 +324,16 @@ export const caseStudies: CaseStudy[] = [
     ],
     stack: ["HTML / CSS", "JavaScript", "Responsive Design", "Webflow", "Agentic Copy"],
     mockupType: "naijalend-mobile",
+    theme: {
+      primary: "#174EA6",
+      secondary: "#00A6A6",
+      accent: "#FFC857",
+      background: "#F5F8FC",
+      text: "#283747",
+      fontDisplay: "'Space Grotesk', sans-serif",
+      fontBody: "'Work Sans', sans-serif",
+      pattern: "mobile",
+    },
   },
   {
     id: "cartpulse-checkout-audit",
@@ -280,6 +358,16 @@ export const caseStudies: CaseStudy[] = [
     ],
     stack: ["UX Auditing", "Conversion UX", "Mobile Ergonomics", "Figma", "Usability Testing"],
     mockupType: "cartpulse-audit",
+    theme: {
+      primary: "#5B3DF5",
+      secondary: "#FF6B35",
+      accent: "#B8F2E6",
+      background: "#FAF7F2",
+      text: "#24212B",
+      fontDisplay: "'DM Serif Display', Georgia, serif",
+      fontBody: "'DM Sans', sans-serif",
+      pattern: "commerce",
+    },
   },
 ];
 
@@ -331,17 +419,17 @@ export const education: EducationItem[] = [
 export const skillGroups = [
   {
     label: "Engineering & Builders",
-    description: "Production front-end architecture, interactive UI states, and responsive web builders.",
-    items: ["HTML", "CSS", "JavaScript", "React", "TypeScript", "Framer", "Webflow", "Bubble", "WordPress"],
+    description: "Production-grade front-end implementation with clean, accessible, responsive code.",
+    items: ["HTML", "CSS", "JavaScript", "React", "Framer", "Webflow", "Bubble", "WordPress"],
   },
   {
     label: "Design & Prototyping",
-    description: "Tokenized systems, high-fidelity prototypes, and AI-accelerated product messaging.",
+    description: "From tokens and systems to high-fidelity prototypes that mirror shipped UI.",
     items: ["Figma", "Adobe XD", "Sketch", "Canva", "Agentic Workflows", "Design Systems", "Branding Assets"],
   },
   {
     label: "UX Audit & Research",
-    description: "Forensic heuristic evaluations, conversion teardowns, and WCAG accessibility audits.",
+    description: "Evidence-based audits that surface friction, clarify messaging, and lift conversion.",
     items: [
       "Usability Auditing",
       "User Research",
@@ -366,3 +454,9 @@ export const explorations: ExplorationItem[] = [
   { id: "e8", title: "AI Copy Guardrails", category: "Agentic UX", year: "2025", visual: "ai-copy" },
   { id: "e9", title: "Button State Anatomy", category: "UI Spec", year: "2024", visual: "component-anatomy" },
 ];
+
+
+
+
+
+

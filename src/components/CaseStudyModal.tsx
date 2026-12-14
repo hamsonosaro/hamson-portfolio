@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+﻿import { useEffect, useRef } from "react";
 import { ArrowUpRight, CheckCircle2, Github, Globe, X } from "lucide-react";
 import type { CaseStudy } from "@/data/portfolio";
 import { profile } from "@/data/portfolio";
@@ -45,7 +45,7 @@ export default function CaseStudyModal({ study, onClose }: Props) {
               {study.discipline}
             </span>
             <span className="text-xs font-medium text-[#858585]">
-              {study.year} · {study.client}
+              {study.year} Â· {study.client}
             </span>
           </div>
           <button
@@ -91,7 +91,7 @@ export default function CaseStudyModal({ study, onClose }: Props) {
           </div>
 
           <div className="h-64 overflow-hidden rounded-2xl border border-[#E4E4DF] sm:h-72">
-            <ProjectMockup type={study.mockupType} />
+            <ProjectMockup study={study} />
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
@@ -159,3 +159,4 @@ export default function CaseStudyModal({ study, onClose }: Props) {
     </div>
   );
 }
+
