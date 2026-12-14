@@ -450,22 +450,26 @@ export default function App() {
                       alt="Hamson Phillips — UX Engineer and UX Auditor"
                       className="h-full w-full object-cover object-top"
                     />
-                    {/* Visible two-tone blurry color glow over hero portrait */}
+                    {/* Visible two-tone blurry color glow on top of hero image */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#FF8A65]/30 via-transparent to-[#FDD835]/35 mix-blend-soft-light"
+                      className="pointer-events-none absolute inset-0 z-10"
+                      style={{
+                        backgroundImage:
+                          "radial-gradient(circle at 92% 14%, rgba(253, 216, 53, 0.72) 0%, rgba(253, 216, 53, 0.28) 32%, transparent 62%), radial-gradient(circle at 10% 86%, rgba(255, 138, 101, 0.68) 0%, rgba(255, 138, 101, 0.25) 34%, transparent 64%), radial-gradient(circle at 8% 16%, rgba(255, 138, 101, 0.34) 0%, transparent 42%)",
+                      }}
                     />
                     <div
                       aria-hidden="true"
-                      className="animate-blob-drift pointer-events-none absolute -right-10 -top-10 h-52 w-52 rounded-full bg-[#FDD835]/45 blur-[52px]"
+                      className="animate-blob-drift pointer-events-none absolute -right-8 -top-8 z-10 h-48 w-48 rounded-full bg-[#FDD835]/65 blur-[36px]"
                     />
                     <div
                       aria-hidden="true"
-                      className="animate-blob-drift pointer-events-none absolute -bottom-12 -left-10 h-56 w-56 rounded-full bg-[#FF8A65]/40 blur-[56px]"
+                      className="animate-blob-drift pointer-events-none absolute -bottom-10 -left-8 z-10 h-52 w-52 rounded-full bg-[#FF8A65]/60 blur-[40px]"
                       style={{ animationDelay: "-5s" }}
                     />
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#292929]/55 to-transparent" />
-                    <div className="absolute left-4 top-4">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-gradient-to-t from-[#292929]/55 to-transparent" />
+                    <div className="absolute left-4 top-4 z-20">
                       <span className="inline-flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-[#292929] shadow-sm backdrop-blur">
                         <span className="h-2 w-2 rounded-full bg-[#FDD835]" />
                         Abuja · Queensland Remote
