@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -444,16 +444,19 @@ export default function App() {
                   />
 
                   {/* Portrait Container */}
-                  <div className="relative aspect-[4/4.6] overflow-hidden rounded-[32px] border-4 border-white bg-[#EAE8E1] shadow-2xl">
+                  <div className="group/portrait relative aspect-[4/4.6] overflow-hidden rounded-[32px] border-4 border-white bg-[#EAE8E1] shadow-2xl">
                     <img
                       src="/avatar.jpg"
-                      alt="Hamson Phillips â€” UX Engineer and UX Auditor"
-                      className="h-full w-full object-cover object-top"
+                      alt="Hamson Phillips — UX Engineer and UX Auditor"
+                      className="h-full w-full object-cover object-top grayscale-0 transition duration-500 ease-out group-hover/portrait:scale-[1.02] group-hover/portrait:grayscale group-hover/portrait:contrast-125 group-hover/portrait:brightness-90"
                     />
-                    {/* Visible two-tone blurry color glow on top of hero image */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 z-10"
+                      className="pointer-events-none absolute inset-0 z-[5] bg-gradient-to-b from-black/0 via-black/0 to-black/25 opacity-0 mix-blend-multiply transition duration-500 ease-out group-hover/portrait:opacity-100"
+                    />                    {/* Visible two-tone blurry color glow on top of hero image */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 z-10 transition duration-500 ease-out group-hover/portrait:opacity-0"
                       style={{
                         backgroundImage:
                           "radial-gradient(circle at 92% 14%, rgba(253, 216, 53, 0.72) 0%, rgba(253, 216, 53, 0.28) 32%, transparent 62%), radial-gradient(circle at 10% 86%, rgba(255, 138, 101, 0.68) 0%, rgba(255, 138, 101, 0.25) 34%, transparent 64%), radial-gradient(circle at 8% 16%, rgba(255, 138, 101, 0.34) 0%, transparent 42%)",
@@ -475,6 +478,23 @@ export default function App() {
                         Abuja Â· Queensland Remote
                       </span>
                     </div>
+                    {/* Floating Selected Works Card (Bottom Center of hero image) */}
+                    <a
+                      href="#projects"
+                      className="group/cta absolute bottom-4 left-1/2 z-30 flex w-max -translate-x-1/2 items-center gap-2 rounded-full border border-white/70 bg-white/95 px-3 py-1.5 shadow-lg backdrop-blur transition duration-300 hover:-translate-y-0.5 hover:border-[#FDD835]"
+                    >
+                      <div className="leading-none text-left">
+                        <span className="block font-mono text-[7px] font-semibold uppercase tracking-[0.18em] text-[#858585]">
+                          Portfolio
+                        </span>
+                        <span className="mt-0.5 block font-display text-[10px] font-bold text-[#292929]">
+                          Selected Works
+                        </span>
+                      </div>
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FDD835] text-[#292929] transition group-hover/cta:translate-x-0.5">
+                        <ArrowRight size={12} />
+                      </span>
+                    </a>
                   </div>
 
                   {/* Floating Role Card (Centered in middle band of parent, clear of portrait face) */}
@@ -496,23 +516,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Floating Selected Works Card (Bottom Right - matching reference pattern) */}
-                  <a
-                    href="#projects"
-                    className="group mt-3 flex items-center justify-between gap-4 rounded-2xl border border-[#E4E4DF] bg-white px-4 py-3 shadow-card transition hover:-translate-y-0.5 hover:border-[#FDD835] sm:absolute sm:-bottom-4 sm:-right-4 sm:mt-0"
-                  >
-                    <div>
-                      <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#858585]">
-                        Portfolio
-                      </span>
-                      <span className="font-display text-sm font-bold text-[#292929]">
-                        Selected Works
-                      </span>
-                    </div>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FDD835] text-[#292929] transition group-hover:translate-x-0.5">
-                      <ArrowRight size={16} />
-                    </span>
-                  </a>
+
                 </div>
 
                 {/* Vertical Social Rail (Right Edge on Desktop, Row on Mobile/Tablet) */}
