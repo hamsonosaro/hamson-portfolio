@@ -574,9 +574,15 @@ export default function App() {
                     className="group relative h-44 w-72 shrink-0 overflow-hidden rounded-2xl border text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:h-56 sm:w-[24rem]"
                     style={{ borderColor: study.theme.primary + "40", background: study.theme.background }}
                   >
-                    <ProjectMockup study={study} compact />
+                    <div className="h-full w-full grayscale-0 transition duration-500 ease-out group-hover:scale-[1.02] group-hover:grayscale group-hover:contrast-125 group-hover:brightness-[0.82]">
+                      <ProjectMockup study={study} compact />
+                    </div>
                     <div
-                      className="absolute inset-x-0 bottom-0 flex items-end justify-between px-4 pb-3 pt-12"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 z-[1] bg-black/0 shadow-none transition duration-500 ease-out group-hover:bg-black/20 group-hover:shadow-[inset_0_0_60px_rgba(0,0,0,0.45)]"
+                    />
+                    <div
+                      className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between px-4 pb-3 pt-12"
                       style={{ background: `linear-gradient(to top, ${study.theme.primary}EE 0%, ${study.theme.primary}99 42%, transparent 100%)` }}
                     >
                       <div className="min-w-0">
